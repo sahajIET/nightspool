@@ -67,7 +67,7 @@ Honest, so that you know where you stand (end of December 2026):
 - **In real use:** Claude Code by day and at night, the own voice on a Mac with 8 GB, the website, posting on Instagram and YouTube
 - **Tried with tests, not yet by many people:** the setup on a fresh Mac, taking over an existing channel, learning from numbers
 - **Not tried for a whole night:** Codex and Antigravity. **Not tried with a real key:** ElevenLabs
-- Only for Mac. Windows and Linux cannot run the voice model and the lock
+- Only for Mac so far. Windows and Linux are possible, but not built yet
 
 Something breaks? [Tell us](../../issues), without keys or addresses.
 
