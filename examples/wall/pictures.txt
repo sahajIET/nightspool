@@ -1,0 +1,4 @@
+# name and page of every picture. python3 studio/footage.py pictures FOLDER checks the licence and downloads them
+earth https://images.nasa.gov/details/as17-148-22727
+earthrise https://images.nasa.gov/details/as08-14-2383
+moon https://images.nasa.gov/details/GSFC_20171208_Archive_e001861

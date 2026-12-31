@@ -1,0 +1,2 @@
+// the private website of the studio: only files, no program on the server
+{ "name": "nightspool", "compatibility_date": "2026-12-01", "workers_dev": true, "preview_urls": false, "assets": { "directory": "./site", "not_found_handling": "404-page" } }

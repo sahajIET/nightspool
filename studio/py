@@ -1,0 +1,3 @@
+#!/bin/bash
+# py BOX SCRIPT ... : runs a tool with the Python of its tool box (media, voice2, cut), wherever this studio keeps them
+export HF_HUB_OFFLINE=1; exec "$(python3 "$(dirname "$0")/config.py" get "py-$1")" "${@:2}"

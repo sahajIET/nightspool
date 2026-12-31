@@ -1,0 +1,48 @@
+-- the start of the night, the time zone, up to five reels a day, the voice, and who may turn which switch. Invented data, everything is taken back
+begin;
+create temp table result (n serial, what text, ok boolean);
+create function pg_temp.note(what text, ok boolean) returns void language sql as $$ insert into result (what, ok) values (what, coalesce(ok, false)) $$;
+create function pg_temp.is(what text, got text, want text) returns void language sql as $$ insert into result (what, ok) values (case when got is not distinct from want then what else what || ' | got: ' || coalesce(got, 'null') end, got is not distinct from want) $$;
+create function pg_temp.who(e text) returns text language sql as $$ select left(set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'email', e)::text, true), 0) $$;
+create function pg_temp.try(q text) returns text language plpgsql as $$ begin execute q; return 'ok'; exception when others then return 'NO ' || sqlerrm; end $$;
+create function pg_temp.n(d text) returns text language sql as $$ select string_agg(to_char(x at time zone c.timezone, 'DD HH24:MI'), ' | ' order by i) from public.channels c, app.night('t_n', d::date) n, unnest(array[n.search, n.start, n.closes, n.ends, n.first]) with ordinality u(x, i) where c.id = 't_n' $$;
+create function pg_temp.k(at text) returns text language sql as $$ select coalesce(string_agg(kind || ' ' || right(ref, 2), ',' order by kind), '-') from app.due(at::timestamptz) where channel = 't_n' $$;
+create function pg_temp.set(j text) returns text language sql as $$ select pg_temp.try(format('select public.set_channel(''t_n'', %L)', j)) $$;
+insert into public.channels (id, name, handle, night) values ('t_n', 'N', '@n', true); update public.people set is_owner = false, super_on = false where is_owner;
+insert into public.people (id, email, name, is_owner) values ('00000000-0000-0000-0000-0000000000e1', 'o@example.com', 'O', false), ('00000000-0000-0000-0000-0000000000e2', 'a@example.com', 'A', false), ('00000000-0000-0000-0000-0000000000e3', 'v@example.com', 'V', false), ('00000000-0000-0000-0000-0000000000e4', 's@example.com', 'S', true);
+do $$ begin alter table public.channel_people drop constraint channel_people_role_check; exception when undefined_object then null; end $$;
+insert into public.channel_people (channel_id, person_id, role) values ('t_n', '00000000-0000-0000-0000-0000000000e1', 'owner'), ('t_n', '00000000-0000-0000-0000-0000000000e2', 'approver'), ('t_n', '00000000-0000-0000-0000-0000000000e3', 'viewer');
+-- the night
+select pg_temp.is('as before: look at 11:30 pm, topics 12:30, choice until 1:15, done by 7:40 for 9 am', pg_temp.n('2027-03-02'), '01 23:30 | 02 00:30 | 02 01:15 | 02 07:40 | 02 09:00');
+select pg_temp.is('the running night until its end, then the next one', (select string_agg((select to_char(day, 'DD') from app.night_now('t_n', t::timestamptz)), ',') from unnest(array['2027-03-01 23:00+05:30', '2027-03-02 07:39+05:30', '2027-03-02 07:41+05:30']) t), '02,02,03');
+update public.channels set post_times = '{07:00,19:00}' where id = 't_n'; select pg_temp.is('first post at 7 am: done by 5:40', split_part(pg_temp.n('2027-03-02'), ' | ', 4), '02 05:40');
+update public.channels set post_times = '{19:00}' where id = 't_n'; select pg_temp.is('only 7 pm: ten hours at most', split_part(pg_temp.n('2027-03-02'), ' | ', 4), '02 10:30'); update public.channels set post_times = '{09:00,19:00}' where id = 't_n';
+select pg_temp.is('topics email at 12:30 and choice', pg_temp.k('2027-03-02 00:30+05:30') || ' ' || pg_temp.k('2027-03-02 00:25+05:30'), 'topics 02 -');
+-- who may change it
+select pg_temp.who('a@example.com'); select pg_temp.is('an admin sets the start to 10 pm', pg_temp.set('{"night_at":"22:00"}'), 'ok'); select pg_temp.is('it belongs to the evening before', pg_temp.n('2027-03-02'), '01 21:00 | 01 22:00 | 01 22:45 | 02 07:40 | 02 09:00');
+select pg_temp.is('the topics email moves with it, for the next day', pg_temp.k('2027-03-01 22:00+05:30') || ', ' || pg_temp.k('2027-03-02 00:30+05:30'), 'topics 02, -');
+insert into public.topics (channel_id, question, score, offered_for, state) values ('t_n', 'q', 80, '2027-03-02', 'chosen'); select pg_temp.is('the "asleep" email too', pg_temp.k('2027-03-01 23:15+05:30'), 'asleep 02');
+select pg_temp.note('the diary says who did it', exists (select 1 from public.events where channel_id = 't_n' and detail = 'A set the start of the night to 10:00 pm'));
+select pg_temp.set('{"songs":true,"replies":true,"paused":true}'); select pg_temp.is('switches', (select songs::text || replies || paused from public.channels where id = 't_n'), 'truetruetrue'); select pg_temp.set('{"paused":false}');
+select pg_temp.is('an admin cannot change who must approve or the time zone', pg_temp.set('{"approval_rule":"all"}') || pg_temp.set('{"timezone":"Europe/Paris"}'), 'NO only the owner of the channel can change thisNO only the owner of the channel can change this');
+select pg_temp.is('nor anything that is not a switch', pg_temp.set('{"handle":"@x"}') || pg_temp.set('{"id":"x"}'), 'NO this cannot be changed hereNO this cannot be changed here'); select pg_temp.is('odd times are refused', pg_temp.set('{"night_at":"22:03"}'), 'NO choose a time in steps of 5 minutes');
+select pg_temp.who('v@example.com'); select pg_temp.is('a viewer changes nothing', pg_temp.set('{"songs":false}'), 'NO you can watch this channel, but not change it'); select pg_temp.who('nobody@example.com'); select pg_temp.is('a stranger finds nothing', pg_temp.set('{"songs":false}'), 'NO not found');
+select pg_temp.note('writing past the function is closed', not has_table_privilege('authenticated', 'public.channels', 'update') and not has_function_privilege('anon', 'public.set_channel(text, jsonb)', 'execute') and not has_function_privilege('authenticated', 'public.beat(text, jsonb)', 'execute') and not has_function_privilege('authenticated', 'public.night_plan(text, date)', 'execute'));
+-- the voice
+select pg_temp.who('a@example.com'); select pg_temp.is('ElevenLabs only once it is connected', pg_temp.set('{"voice":{"engine":"elevenlabs"}}'), 'NO connect it on your Mac first'); select pg_temp.is('no unknown voice', pg_temp.set('{"voice":{"engine":"other"}}') || pg_temp.set('{"voice":{}}'), 'NO this voice is not knownNO this voice is not known');
+select pg_temp.is('the heartbeat brings back the plan', (select (b ->> 'want') || (b -> 'voice' ->> 'engine') || (b ->> 'night') || (b -> 'plan' ? 'search') from public.beat('t_n', '{"voices":{"elevenlabs":{"ok":true}}}') b), '2devicetruetrue');
+select pg_temp.set('{"voice":{"engine":"elevenlabs"}}'); select pg_temp.is('connected: it can be chosen', (select voice ->> 'engine' from public.channels where id = 't_n'), 'elevenlabs'); select pg_temp.set('{"voice":{"engine":"device"}}'); select pg_temp.is('and back', (select voice ->> 'engine' from public.channels where id = 't_n'), 'device');
+-- five a day
+select pg_temp.who('o@example.com'); select pg_temp.is('five reels a day', (select json_array_length(public.set_plan('t_n', '{07:00,10:00,13:00,16:00,19:00}', null, true, (public.set_plan('t_n', '{07:00,10:00,13:00,16:00,19:00}') ->> 'seen')) -> 'times'))::text, '5'); select pg_temp.is('the night may make five, and "enough" grows', (select app.per_night(id) || ' ' || stock from public.channels where id = 't_n'), '5 15');
+select pg_temp.is('not six', pg_temp.try($q$select public.set_plan('t_n', '{07:00,09:00,11:00,13:00,16:00,19:00}')$q$), 'NO choose 1 to 5 different times');
+insert into public.topics (channel_id, question, score, offered_for) select 't_n', 'five ' || g, 50 + g, '2027-04-02' from generate_series(1, 8) g; select pg_temp.is('five topics are filled in', app.fill_topics('t_n', '2027-04-02')::text, '5');
+-- the time zone
+insert into public.reels (channel_id, slug, title, film_path, film_sha, caption) values ('t_n', 'z', 'Z', 'x', 's', 'c'); select public.decide(id, 'yes', 's') from public.reels where channel_id = 't_n';
+create temp table before as select to_char(r.slot at time zone 'Asia/Kolkata', 'YYYY-MM-DD HH24:MI') w from public.reels r where channel_id = 't_n';
+update public.reels set slot = slot + interval '3 days' where channel_id = 't_n'; update before set w = (select to_char(r.slot at time zone 'Asia/Kolkata', 'YYYY-MM-DD HH24:MI') from public.reels r where channel_id = 't_n');
+select pg_temp.is('the owner moves the channel to Paris', pg_temp.set('{"timezone":"Europe/Paris"}'), 'ok'); select pg_temp.is('a planned reel keeps its time on the clock', (select to_char(slot at time zone 'Europe/Paris', 'YYYY-MM-DD HH24:MI') from public.reels where channel_id = 't_n'), (select w from before)); select pg_temp.is('an invented zone is refused', pg_temp.set('{"timezone":"Mars/Base"}'), 'NO this time zone is not known');
+update public.reels set slot = now() + interval '20 minutes' where channel_id = 't_n'; select pg_temp.is('not while a reel is about to go out', pg_temp.set('{"timezone":"Asia/Tokyo"}'), 'NO a reel goes out too soon for this. Please change it after the next post');
+select pg_temp.is('the owner decides who must approve', pg_temp.set('{"approval_rule":"majority"}'), 'ok'); select pg_temp.who('s@example.com'); select public.set_super(true); select pg_temp.is('the superadmin''s switch does not reach a channel of others', pg_temp.set('{"songs":true}'), 'NO not found'); select pg_temp.who('o@example.com');
+select pg_temp.note('the status page gets the night', (public.health() -> 'channels' -> 't_n' -> 'night') ? 'start');
+select json_build_object('passed', count(*) filter (where ok), 'of', count(*), 'failed', coalesce(json_agg(what) filter (where not ok), '[]')) as outcome from result;
+rollback;

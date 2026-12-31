@@ -1,0 +1,21 @@
+-- the living brain: who sees it, who may stop a lesson. Invented data, everything is taken back
+begin;
+create temp table result (n serial, what text, ok boolean);
+create function pg_temp.note(what text, ok boolean) returns void language sql as $$ insert into result (what, ok) values (what, coalesce(ok, false)) $$;
+create function pg_temp.is(what text, got text, want text) returns void language sql as $$ insert into result (what, ok) values (case when got is not distinct from want then what else what || ' | got: ' || coalesce(got, 'null') end, got is not distinct from want) $$;
+create function pg_temp.who(e text) returns text language sql as $$ select left(set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'email', e || '@example.com')::text, true), 0) $$;
+create function pg_temp.stop(i text) returns text language plpgsql as $$ begin perform public.stop_lesson('t_b', i); return 'stopped'; exception when others then return sqlerrm; end $$;
+insert into public.channels (id, name, handle) values ('t_b', 'B', '@b'), ('t_c', 'C', '@c'); update public.people set is_owner = false, super_on = false where is_owner;
+insert into public.people (id, email, name) values ('00000000-0000-0000-0000-0000000000e1', 'olga@example.com', 'Olga'), ('00000000-0000-0000-0000-0000000000e3', 'vera@example.com', 'Vera'), ('00000000-0000-0000-0000-0000000000e4', 'zoe@example.com', 'Zoe');
+insert into public.channel_people (channel_id, person_id, role, share) values ('t_b', '00000000-0000-0000-0000-0000000000e1', 'owner', 100), ('t_b', '00000000-0000-0000-0000-0000000000e3', 'viewer', 0), ('t_c', '00000000-0000-0000-0000-0000000000e4', 'owner', 100);
+insert into public.brains (channel_id, map) values ('t_b', '{"learning": {"experiment": {"id": "e2", "change": "Open with a question"}, "lessons": [{"id": "e1", "change": "Shorter titles"}]}}'), ('t_c', '{}');
+grant select, insert on result to authenticated; grant usage on sequence result_n_seq to authenticated;
+set local role authenticated;
+select pg_temp.who('vera'); select pg_temp.is('who watches a channel sees its brain and no other', (select string_agg(channel_id, ',') from public.brains), 't_b');
+select pg_temp.who('nobody'); select pg_temp.is('a stranger sees none', (select count(*)::text from public.brains), '0');
+do $$ begin update public.brains set map = '{}'; insert into result (what, ok) values ('nobody writes into a brain from outside', false); exception when insufficient_privilege then insert into result (what, ok) values ('nobody writes into a brain from outside', true); end $$;
+select pg_temp.who('vera'); select pg_temp.is('who only watches cannot stop a lesson', pg_temp.stop('e1'), 'not found'); select pg_temp.who('zoe'); select pg_temp.is('nor the owner of another channel', pg_temp.stop('e1'), 'not found');
+select pg_temp.who('olga'); select pg_temp.is('the owner stops a lesson', pg_temp.stop('e1'), 'stopped'); select pg_temp.is('and the running experiment', pg_temp.stop('e2'), 'stopped'); select pg_temp.is('twice changes nothing', pg_temp.stop('e2'), 'stopped'); select pg_temp.is('an unknown one is refused', pg_temp.stop('e9'), 'this is not used any more');
+select pg_temp.is('the Mac finds both', (select array_to_string(stopped, ',') from public.brains where channel_id = 't_b'), 'e1,e2');
+reset role; select pg_temp.is('the diary says who did it', (select detail from public.events where channel_id = 't_b' and kind = 'decision' order by id limit 1), 'Olga stopped: Shorter titles');
+select json_build_object('passed', count(*) filter (where ok), 'of', count(*), 'failed', coalesce(json_agg(what) filter (where not ok), '[]')) as outcome from result;

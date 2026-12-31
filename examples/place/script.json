@@ -1,0 +1,87 @@
+{
+ "title": "Where is everybody in this picture?",
+ "voice": "B",
+ "tail": 1.0,
+ "plan": {
+  "question": "Where is everybody in this picture?",
+  "answer": "The hills in front are the Moon, and nobody lives there.",
+  "steps": [
+   "Look at the blue dot, above the grey hills.",
+   "Every street, every school, every person you know is in there."
+  ],
+  "surprise": "Every street, every school, every person you know is in there.",
+  "send_to": "somebody who looks up on the way home",
+  "cut": [
+   "how the distance is measured with lasers"
+  ]
+ },
+ "passages": [
+  {
+   "id": 1,
+   "lines": [
+    1,
+    2
+   ],
+   "style": "storyteller, calm and curious, clear words, natural pauses",
+   "pace": 165,
+   "level": 0,
+   "seeds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": 2,
+   "lines": [
+    3,
+    4,
+    5
+   ],
+   "style": "warm, a little amazed, clear words",
+   "pace": 160,
+   "level": 0,
+   "seeds": [
+    1,
+    2,
+    3
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "id": 1,
+   "text": "Can you find yourself in this picture?",
+   "gap": 0.4
+  },
+  {
+   "id": 2,
+   "text": "Look at the blue dot, above the grey hills.",
+   "gap": 0.4
+  },
+  {
+   "id": 3,
+   "text": "Every street, every school, every person you know is in there.",
+   "gap": 0.4
+  },
+  {
+   "id": 4,
+   "text": "The hills in front are the Moon, and nobody lives there.",
+   "gap": 0.4
+  },
+  {
+   "id": 5,
+   "text": "So when you look up tonight, wave. Then follow for more.",
+   "gap": 0.4
+  }
+ ],
+ "facts": [
+  {
+   "fact": "The Moon is 384,400 km away on average, and 42,000 km closer or further within a month",
+   "sources": [
+    "https://science.nasa.gov/moon/facts/",
+    "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+   ]
+  }
+ ]
+}

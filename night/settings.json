@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": ["Read(./**)", "Edit(./reels/**)", "Edit(./brain/**)", "Edit(./outputs/**)", "Read(~/.claude/skills/**)", "WebSearch", "WebFetch", "Skill", "Agent"],
+    "deny": ["Edit(./studio/**)", "Edit(./night/**)", "Edit(./cloud/**)", "Edit(./.claude/**)", "Edit(./.agents/**)", "Edit(./.codex/**)", "Edit(./AGENTS.md)", "Edit(./CLAUDE.md)", "Edit(./.git/**)", "Edit(./voice/**)", "Edit(./own/**)", "Edit(./brain/rules.md)", "Read(~/Library/**)", "Read(~/.ssh/**)", "Read(~/.config/**)", "Read(~/.supabase/**)", "Read(~/.claude.json)", "Read(~/.claude/projects/**)", "Read(~/Desktop/**)", "Read(~/Downloads/**)", "Read(~/Pictures/**)", "mcp__*", "Bash(security *)", "Bash(git push *)", "Bash(git commit *)"]
+  },
+  "sandbox": {
+    "enabled": true, "failIfUnavailable": true, "autoAllowBashIfSandboxed": true, "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "denyWrite": ["./studio", "./night", "./cloud", "./.claude", "./.agents", "./.codex", "./AGENTS.md", "./CLAUDE.md", "./.git", "./voice", "./own", "./brain/rules.md"],
+      "denyRead": ["~/Library", "~/Desktop", "~/Documents", "~/Downloads", "~/Pictures", "~/Movies", "~/Music", "~/.supabase", "~/.config", "~/.wrangler", "~/.ssh", "~/.gnupg", "~/.aws", "~/.claude.json", "~/.claude/projects", "~/.claude/history.jsonl", "~/.codex", "~/.gemini", "~/.zsh_history", "~/.bash_history", "~/.netrc", "~/.npmrc"],
+      "allowRead": ["/{STUDIO}", "~/Library/Fonts"]
+    },
+    "network": {
+      "strictAllowlist": true,
+      "allowedDomains": ["commons.wikimedia.org", "upload.wikimedia.org", "en.wikipedia.org", "archive.org", "*.archive.org", "images-api.nasa.gov", "images-assets.nasa.gov", "images.nasa.gov", "mixkit.co", "assets.mixkit.co", "www.loc.gov", "tile.loc.gov", "loc.gov", "api.openverse.org"],
+      "deniedDomains": ["*.supabase.co", "github.com", "*.github.com", "*.cloudflare.com", "*.workers.dev"]
+    }
+  }
+}

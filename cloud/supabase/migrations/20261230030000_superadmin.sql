@@ -1,0 +1,2 @@
+-- only for this studio, not for the public version: the superadmin (people.is_owner) can publish without waiting for anybody. The history says it
+do $$ declare f text; begin f := pg_get_functiondef('public.decide(uuid,text,text,text,integer,text,boolean,boolean)'::regprocedure); if position('''published by owner''' in f) = 0 then raise exception 'decide looks different than expected'; end if; execute replace(f, '''published by owner''', '''published by superadmin'''); end $$;

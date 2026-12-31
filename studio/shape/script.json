@@ -1,0 +1,87 @@
+{
+ "title": "How long would you drive to the Moon?",
+ "voice": "B",
+ "tail": 1.0,
+ "plan": {
+  "question": "How long would you drive to the Moon?",
+  "answer": "After five months, you are still driving.",
+  "steps": [
+   "You start here, on Earth, at a hundred kilometres an hour.",
+   "After four hours, you pass the space station."
+  ],
+  "surprise": "After four hours, you pass the space station.",
+  "send_to": "somebody who looks up on the way home",
+  "cut": [
+   "how the distance is measured with lasers"
+  ]
+ },
+ "passages": [
+  {
+   "id": 1,
+   "lines": [
+    1,
+    2
+   ],
+   "style": "storyteller, calm and curious, clear words, natural pauses",
+   "pace": 165,
+   "level": 0,
+   "seeds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": 2,
+   "lines": [
+    3,
+    4,
+    5
+   ],
+   "style": "warm, a little amazed, clear words",
+   "pace": 160,
+   "level": 0,
+   "seeds": [
+    1,
+    2,
+    3
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "id": 1,
+   "text": "How long would you drive to the Moon?",
+   "gap": 0.4
+  },
+  {
+   "id": 2,
+   "text": "You start here, on Earth, at a hundred kilometres an hour.",
+   "gap": 0.4
+  },
+  {
+   "id": 3,
+   "text": "After four hours, you pass the space station.",
+   "gap": 0.4
+  },
+  {
+   "id": 4,
+   "text": "After five months, you are still driving.",
+   "gap": 0.4
+  },
+  {
+   "id": 5,
+   "text": "A hundred and sixty days, without one stop. Follow for the next trip.",
+   "gap": 0.4
+  }
+ ],
+ "facts": [
+  {
+   "fact": "The Moon is 384,400 km away on average, and 42,000 km closer or further within a month",
+   "sources": [
+    "https://science.nasa.gov/moon/facts/",
+    "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+   ]
+  }
+ ]
+}

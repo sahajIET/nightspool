@@ -1,0 +1,2 @@
+# name and page of every picture. python3 studio/footage.py pictures FOLDER checks the licence and downloads them
+aldrin https://images.nasa.gov/details/as11-40-5903

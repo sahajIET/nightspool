@@ -1,0 +1,7 @@
+#!/bin/bash
+# run.sh FOLDER : all page tests in a real Chrome, side by side, with invented reels. FOLDER is a throwaway folder; puppeteer-core is installed there once
+C="$(cd "$(dirname "$0")/.." && pwd)"; T="${1:?give a throwaway folder}"; mkdir -p "$T"; export PATH=/opt/homebrew/opt/node@22/bin:$PATH
+for f in "$C"/site/*.js "$C"/site/pages/*.js "$C"/site-test/demo.js; do node --check "$f" || exit 1; done      # a typing mistake shows at once, not after a long wait
+cp -R "$C"/site/. "$T"/ && cp "$C/site/db.js" "$T/realdb.js" && rm -f "$T/supabase.js" "$T/db.js" && cp "$C"/site-test/{demo.js,run.mjs,calendar.mjs,comments.mjs,texts.mjs,marks.mjs,brain.mjs,frame.mjs,team.mjs,studios.mjs,studios-demo.js,capacity.mjs,capacity.json} "$T"/ || exit 1
+grep -v 'src="supabase.js"' "$C/site/index.html" | sed 's#src="db.js"#src="demo.js"#' > "$T/index.html"
+cd "$T" && { [ -d node_modules/puppeteer-core ] || npm i --silent puppeteer-core; } && { node capacity.mjs; node run.mjs & node calendar.mjs mouse finger taps & node comments.mjs & node texts.mjs & node marks.mjs & wait; PORT=8125 node calendar.mjs plan & node frame.mjs door bell way live & PORT=8128 node frame.mjs sizes & wait; node team.mjs partners estimates night posting voice joining sizes & node studios.mjs & wait; node brain.mjs; } | grep -vE "^ok|404|^\[|^\]" | tee result.txt; ! grep -q "^FAIL" result.txt || { echo FAILED; exit 1; }

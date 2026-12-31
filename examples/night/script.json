@@ -1,0 +1,87 @@
+{
+ "title": "How fast is a hello to the Moon?",
+ "voice": "B",
+ "tail": 1.0,
+ "plan": {
+  "question": "How fast is a hello to the Moon?",
+  "answer": "One second and a bit later, it arrives.",
+  "steps": [
+   "It leaves the Earth as a radio wave, as fast as light.",
+   "On its way it passes the satellites above our heads."
+  ],
+  "surprise": "On its way it passes the satellites above our heads.",
+  "send_to": "somebody who looks up on the way home",
+  "cut": [
+   "how the distance is measured with lasers"
+  ]
+ },
+ "passages": [
+  {
+   "id": 1,
+   "lines": [
+    1,
+    2
+   ],
+   "style": "storyteller, calm and curious, clear words, natural pauses",
+   "pace": 165,
+   "level": 0,
+   "seeds": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": 2,
+   "lines": [
+    3,
+    4,
+    5
+   ],
+   "style": "warm, a little amazed, clear words",
+   "pace": 160,
+   "level": 0,
+   "seeds": [
+    1,
+    2,
+    3
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "id": 1,
+   "text": "How long does a hello take to the Moon?",
+   "gap": 0.4
+  },
+  {
+   "id": 2,
+   "text": "It leaves the Earth as a radio wave, as fast as light.",
+   "gap": 0.4
+  },
+  {
+   "id": 3,
+   "text": "On its way it passes the satellites above our heads.",
+   "gap": 0.4
+  },
+  {
+   "id": 4,
+   "text": "One second and a bit later, it arrives.",
+   "gap": 0.4
+  },
+  {
+   "id": 5,
+   "text": "And the answer needs just as long. Say hello, and follow for the reply.",
+   "gap": 0.4
+  }
+ ],
+ "facts": [
+  {
+   "fact": "The Moon is 384,400 km away on average, and 42,000 km closer or further within a month",
+   "sources": [
+    "https://science.nasa.gov/moon/facts/",
+    "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+   ]
+  }
+ ]
+}

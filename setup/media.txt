@@ -1,0 +1,14 @@
+skia-python==144.1
+numpy==2.4.6
+pillow==13.0.0
+scipy==1.17.1
+openai-whisper==20250625
+opencv-python-headless==5.1.0.95
+uharfbuzz==0.57.0
+fonttools==4.69.1
+librosa==0.11.0
+soundfile==0.14.0
+pywhispercpp==1.5.1
+yt-dlp==2026.12.12
+certifi
+torch==2.16.0

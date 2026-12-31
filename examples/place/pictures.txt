@@ -1,0 +1,2 @@
+# name and page of every picture. python3 studio/footage.py pictures FOLDER checks the licence and downloads them
+earthrise https://images.nasa.gov/details/as08-14-2383

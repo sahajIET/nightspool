@@ -1,0 +1,235 @@
+[
+ {
+  "what": "a fresh window, plenty of time",
+  "in": [
+   0,
+   430,
+   [
+    0,
+    null
+   ],
+   [
+    20,
+    2000
+   ],
+   95,
+   51,
+   null
+  ],
+  "out": [
+   95,
+   304,
+   399
+  ]
+ },
+ {
+  "what": "two reels, then waiting for the window, then more",
+  "in": [
+   42,
+   430,
+   [
+    6,
+    330
+   ],
+   [
+    20,
+    2000
+   ],
+   95,
+   51,
+   4
+  ],
+  "out": [
+   137,
+   345
+  ]
+ },
+ {
+  "what": "no limits known: only the clock counts",
+  "in": [
+   0,
+   430,
+   null,
+   null,
+   95,
+   null,
+   null
+  ],
+  "out": [
+   95,
+   190,
+   285,
+   380
+  ]
+ },
+ {
+  "what": "the week runs out",
+  "in": [
+   0,
+   430,
+   [
+    0,
+    null
+   ],
+   [
+    93,
+    5000
+   ],
+   95,
+   40,
+   5
+  ],
+  "out": [
+   95
+  ]
+ },
+ {
+  "what": "the week begins anew in the middle",
+  "in": [
+   0,
+   430,
+   [
+    0,
+    null
+   ],
+   [
+    97,
+    200
+   ],
+   95,
+   40,
+   5
+  ],
+  "out": [
+   238,
+   333,
+   428
+  ]
+ },
+ {
+  "what": "no time at all",
+  "in": [
+   0,
+   60,
+   [
+    0,
+    null
+   ],
+   [
+    20,
+    2000
+   ],
+   95,
+   51,
+   4
+  ],
+  "out": []
+ },
+ {
+  "what": "five fast ones, never more than asked",
+  "in": [
+   0,
+   1000,
+   [
+    0,
+    null
+   ],
+   [
+    20,
+    20000
+   ],
+   40,
+   10,
+   1,
+   5
+  ],
+  "out": [
+   40,
+   80,
+   120,
+   160,
+   200
+  ]
+ },
+ {
+  "what": "window nearly used up at the start",
+  "in": [
+   0,
+   430,
+   [
+    98,
+    60
+   ],
+   [
+    20,
+    2000
+   ],
+   95,
+   51,
+   4
+  ],
+  "out": [
+   151,
+   246
+  ]
+ },
+ {
+  "what": "week used up, no reset known",
+  "in": [
+   0,
+   430,
+   [
+    0,
+    null
+   ],
+   [
+    100,
+    null
+   ],
+   95,
+   51,
+   4
+  ],
+  "out": []
+ },
+ {
+  "what": "a late start",
+  "in": [
+   200,
+   430,
+   [
+    50,
+    120
+   ],
+   [
+    74,
+    2700
+   ],
+   94.5,
+   51,
+   null
+  ],
+  "out": [
+   295
+  ]
+ },
+ {
+  "what": "one reel eats more than a window",
+  "in": [
+   0,
+   900,
+   [
+    0,
+    null
+   ],
+   null,
+   120,
+   130,
+   null
+  ],
+  "out": [
+   328,
+   655
+  ]
+ }
+]

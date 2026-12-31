@@ -1,0 +1,32 @@
+{
+ "name": "Five ways with real pictures",
+ "maker": "scene",
+ "pictures": "real photos, real films and real measurements fill the frame; what is drawn lies on them",
+ "movement": "one camera travels through a built world, past things and into things",
+ "ground": "dark and filmic, light comes from inside the picture",
+ "type": "heavy condensed capitals, Sofia Sans Extra Condensed",
+ "colours": "white and one strong colour of the story",
+ "never": "a clip with a word above it that only waits for the next clip, invented pictures shown as real ones",
+ "ways": {
+  "place": "one real place fills the screen and changes in front of us; one colour survives while the rest turns grey",
+  "wall": "one camera travels along a wall of real pictures and films, one counter runs through the film",
+  "record": "a pen draws the real measurement, then the real place stands in 3D",
+  "night": "real photos and films become one night world, a light travels from picture to picture",
+  "word": "real film full screen, one giant word stands behind the real people"
+ },
+ "where": "examples",
+ "real": 0.85,
+ "plain": 0.34,
+ "plain_in": {
+  "word": 0.5
+ },
+ "shows": 6,
+ "shot": [
+  5.2,
+  7
+ ],
+ "average": [
+  3.3,
+  4.3
+ ]
+}

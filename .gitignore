@@ -1,0 +1,72 @@
+# your voice stays on this Mac
+/voice/
+/channels/*/voice/
+
+# films, pictures and sound are too big for GitHub; finished films are in outputs/ on this Mac
+**/outputs/**/*.mp4
+**/outputs/**/*.jpg
+**/outputs/**/*.png
+!outputs/channel/final/**/*.png
+studio/brand/earlier/
+**/reels/*/work/
+**/reels/*/audio/
+**/reels/*/assets/
+
+# films people drop in, and voice samples
+**/own/inbox/
+**/own/**/*.mp4
+**/own/**/*.mov
+
+# keys and logins are never uploaded
+.env
+.env.*
+*.pem
+*.key
+*secret*
+*credentials*.json
+client_*.json
+token*.json
+.claude/settings.local.json
+
+# leftovers
+__pycache__/
+*.pyc
+.DS_Store
+
+# tools that can be installed again
+node_modules/
+.wrangler/
+
+# copies made for looking at the website
+cloud/site-test/*.jpg
+cloud/site-test/*.mp4
+cloud/site-test/*.ttf
+cloud/site-test/style.css
+cloud/site-test/app.js
+cloud/site-test/icon.svg
+cloud/site-test/index.html
+
+# the diary of each night
+night/logs/
+**/brain/diary/
+
+# an old version kept for looking back: films, sounds, voice
+**/reels/*/first-version/
+# leftovers of the Supabase tool
+/supabase/
+
+brain/.lock
+
+# tool boxes of a new installation
+/.envs/
+/.setup.json
+/.demo/
+
+# yours alone: your address, your channels, your rules and your reels. Never uploaded, also not into your own copy on GitHub
+/studio.json
+/channel.json
+/brain/
+/reels/
+/outputs/
+/own/
+/channels/
