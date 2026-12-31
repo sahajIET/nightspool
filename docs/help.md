@@ -1,6 +1,7 @@
 # Something does not work
 
 **First:** `./setup.sh check`. It says what is there and what is missing. **Live status** on your website has a light for every part.
+
 **Then:** open your helper in the folder and write **why does it not work?** It can read everything here and repair most of it.
 
 ## While setting up

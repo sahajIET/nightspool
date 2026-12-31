@@ -43,6 +43,7 @@ cd my-studio
 ```
 
 **It worked if** you see `--- 1 of 16: Which voice`.
+
 **If the Mac asks to install "command line developer tools"**, say yes, wait until it is done, and copy the lines again.
 
 > Every time you come back later: open Terminal, write `cd my-studio`, Enter.
