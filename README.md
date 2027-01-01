@@ -25,6 +25,7 @@ It asks one thing at a time. After the first five steps your Mac makes a small e
 | **[Using it every day](docs/daily.md)** | a normal day, what to write to your helper, your first week |
 | **[Something does not work](docs/help.md)** | what you see, and what to do |
 | **[How it all fits together](docs/how-it-works.md)** | for the curious |
+| **[The architecture, with pictures (PDF, 16 pages)](docs/nightspool-architecture.pdf)** | what runs where, what stays on your Mac, the lock, the yes, the learning |
 
 ## What it does
 

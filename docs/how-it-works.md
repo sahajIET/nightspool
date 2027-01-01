@@ -1,5 +1,7 @@
 # How the studio works
 
+The same with pictures, 16 pages: [nightspool-architecture.pdf](nightspool-architecture.pdf). It is made from `docs/architecture/book.html` by `bash docs/architecture/make.sh`.
+
 ```
             your website (Cloudflare)  <──────  you: approve, change, skip
                      │                                   ▲

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nightspool: how it is built</title>
+<!-- The architecture of the studio as a PDF: docs/nightspool-architecture.pdf. Change this page, then run  bash docs/architecture/make.sh
+     One colour rule: amber means "you", everywhere. Dark is your Mac, blue is your cloud. -->
+<style>
+@font-face { font-family: Figtree; src: url(../../cloud/site/figtree.ttf); font-weight: 300 900 }
+@page { size: 1123px 794px; margin: 0 }
+:root { --ink: #17181b; --quiet: #555a64; --line: #d9dadf; --paper: #fbfbfc; --soft: #f0f0f3; --you: #f0b13c; --you-soft: #fdf1d8; --you-ink: #7d5200; --cloud: #2d6a94; --cloud-soft: #e4eef5; --night: #15161a; --good: #1a7a4d }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html, body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+body { font: 400 15px/1.45 Figtree, system-ui, sans-serif; color: var(--ink) }
+.p { position: relative; width: 1123px; height: 794px; overflow: hidden; break-after: page; background: var(--paper); padding: 46px 56px 0 }
+.p:last-child { break-after: auto }
+h1 { font-size: 35px; line-height: 1.1; font-weight: 650; letter-spacing: -.018em }
+.lead { font-size: 17.5px; line-height: 1.45; color: var(--quiet); max-width: 860px; margin-top: 8px }
+h2 { font-size: 18px; line-height: 1.25; font-weight: 650 }
+h3 { font-size: 15.5px; line-height: 1.3; font-weight: 650 }
+b { font-weight: 650 }
+p + p { margin-top: 8px }
+.q { color: var(--quiet) }
+.s { font-size: 14px; line-height: 1.42 }
+.foot { position: absolute; left: 56px; right: 56px; bottom: 22px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--quiet) }
+.key { display: flex; gap: 18px } .key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px }
+code, pre { font: 500 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace }
+.abs { position: absolute }
+.mac { background: var(--night); color: #eceef2 } .mac .q { color: #a9aeb8 }
+.cloud { background: var(--cloud-soft) } .you { background: var(--you-soft) }
+.box { border-radius: 14px; padding: 16px 18px }
+.in { background: #24262b; border-radius: 9px; padding: 9px 12px; font-size: 14px; line-height: 1.38 } .in b { display: block; font-size: 15px }
+.cloud .in { background: #fff } .you .in { background: #fff }
+.rule { border-top: 1px solid var(--line) }
+.g { display: grid }
+table { border-collapse: collapse; width: 100% } th { text-align: left; font-size: 14px; font-weight: 650; padding: 0 16px 8px 0; border-bottom: 2px solid var(--ink) } td { padding: 8.5px 16px 8.5px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 14.3px; line-height: 1.38 }
+svg { position: absolute; left: 0; top: 0; overflow: visible }
+.lab { position: absolute; font-size: 13px; line-height: 1.25; font-weight: 600 }
+.dot { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 650; font-size: 15px; display: grid; place-items: center; flex: none }
+.dot.y { background: var(--you); color: #2b1c00 } .dot.c { background: var(--cloud) }
+.big { font-size: 40px; line-height: 1; font-weight: 650; letter-spacing: -.02em }
+</style>
+</head>
+<body>
+
+<!-- 1 cover -->
+<section class="p" style="background:#030302;color:#eceef2;padding:0">
+  <img src="cover.jpg" alt="" style="position:absolute;left:575px;top:140px;width:548px;height:421px">
+  <div class="abs" style="left:570px;top:130px;width:110px;height:440px;background:linear-gradient(90deg,#030302 6%,rgba(3,3,2,0))"></div>
+  <div class="abs" style="left:570px;right:0;top:138px;height:60px;background:linear-gradient(#030302,rgba(3,3,2,0))"></div>
+  <div class="abs" style="left:570px;right:0;top:462px;height:102px;background:linear-gradient(rgba(3,3,2,0),#030302 96%)"></div>
+  <div class="abs" style="left:64px;top:58px;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:600"><img src="../../cloud/site/icon.svg" alt="" width="36" height="36">Nightspool</div>
+  <div class="abs" style="left:64px;top:262px;width:560px">
+    <div style="font-size:62px;line-height:1.02;font-weight:650;letter-spacing:-.025em">Reels made at night, on your own Mac</div>
+    <p style="font-size:21px;line-height:1.42;color:#c3c7cf;margin-top:22px;width:470px">How the studio is built, what stays with you, and why nothing goes out without your yes</p>
+  </div>
+  <div class="abs" style="left:64px;bottom:50px;font-size:15px;color:#a9aeb8">Architecture, January 2027 &nbsp;·&nbsp; Open source, MIT licence &nbsp;·&nbsp; github.com/sahajIET/nightspool</div>
+</section>
+
+<!-- 2 the idea -->
+<section class="p">
+  <h1>A film studio for short videos, run by one person</h1>
+  <p class="lead">Nightspool makes one-minute films for Instagram Reels and YouTube Shorts. While you sleep it finds a topic, checks the facts, writes, speaks in your voice, draws and checks its own work. In the morning you watch the film on your phone and decide.</p>
+  <img class="abs" src="../pictures/phone.png" alt="A finished reel on the phone" style="right:64px;top:178px;width:250px;border-radius:26px;border:7px solid var(--night)">
+  <div class="abs g" style="left:56px;top:196px;width:680px;gap:0">
+    <div class="rule" style="padding:18px 0 20px"><h2>It is made where you are</h2><p class="q" style="margin-top:4px">Thinking, voice, pictures and sound run on your own Mac. Your voice recordings stay there. The website, the calendar and the posting run in cloud accounts that belong to you, not to us.</p></div>
+    <div class="rule" style="padding:18px 0 20px"><h2>You are the only one who can say yes</h2><p class="q" style="margin-top:4px">A film without your yes cannot be posted. That is not a setting that somebody can forget: the database itself refuses it, whoever asks.</p></div>
+    <div class="rule" style="padding:18px 0 20px"><h2>It is judged before you see it</h2><p class="q" style="margin-top:4px">The one who makes the film never judges it. Seven separate agents look with fresh eyes, and 29 things are measured on the finished file.</p></div>
+    <div class="rule" style="padding:18px 0 0"><h2>It gets better from its own numbers</h2><p class="q" style="margin-top:4px">From the fifth reel on it tries one change at a time, and keeps it only if the numbers say so.</p></div>
+  </div>
+  <div class="abs" style="left:56px;bottom:62px;width:680px;background:var(--you-soft);border-radius:12px;padding:13px 18px;font-size:15.5px"><b>Your part: about five minutes a day.</b> Watch, then tap Approve, Change or Skip.</div>
+  <div class="foot"><span>Nightspool: how it is built</span><span>2</span></div>
+</section>
+
+<!-- 3 the whole system -->
+<section class="p">
+  <h1>The whole system on one page</h1>
+  <p class="lead">Three places. The Mac makes, the cloud remembers and posts, you decide. The Mac may sleep during the day.</p>
+  <svg width="1123" height="794" viewBox="0 0 1123 794" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17181b"/></marker>
+      <marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2d6a94"/></marker>
+      <marker id="y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c98a17"/></marker>
+    </defs>
+    <path d="M412 276H480" stroke="#17181b" marker-end="url(#k)"/>
+    <path d="M486 372H418" stroke="#2d6a94" marker-end="url(#b)"/>
+    <path d="M486 470H418" stroke="#2d6a94" marker-end="url(#b)"/>
+    <path d="M778 226H846" stroke="#2d6a94" marker-end="url(#b)"/>
+    <path d="M852 324H784" stroke="#c98a17" marker-end="url(#y)"/>
+    <path d="M778 520H846" stroke="#2d6a94" marker-end="url(#b)"/>
+    <path d="M852 612H784" stroke="#17181b" marker-end="url(#k)"/>
+  </svg>
+  <div class="lab" style="left:416px;top:216px;width:66px">film, covers, texts</div>
+  <div class="lab" style="left:421px;top:322px;width:66px;color:var(--cloud)">your answers</div>
+  <div class="lab" style="left:421px;top:420px;width:66px;color:var(--cloud)">numbers, comments</div>
+  <div class="lab" style="left:783px;top:174px;width:66px;color:var(--cloud)">emails, films</div>
+  <div class="lab" style="left:787px;top:278px;width:66px;color:var(--you-ink)">your answer</div>
+  <div class="lab" style="left:783px;top:468px;width:66px;color:var(--cloud)">posts at your time</div>
+  <div class="lab" style="left:787px;top:560px;width:66px">numbers, comments</div>
+
+  <div class="abs box mac" style="left:56px;top:142px;width:354px;height:560px">
+    <h2>Your Mac</h2><p class="s q" style="margin-bottom:12px">Makes the films</p>
+    <div class="g" style="gap:8px">
+      <div class="in"><b>The night watch</b>starts everything, holds the keys, locks the rooms. It does not think</div>
+      <div class="in"><b>The director and seven agents</b>Claude Code, Codex or Antigravity, inside a lock</div>
+      <div class="in"><b>The voice booth</b>your cloned voice (VoxCPM2). No internet in this room</div>
+      <div class="in"><b>The drawing room and the sound</b>45 small Python tools, Skia, Remotion, web pages, ffmpeg</div>
+      <div class="in"><b>The brain</b>your rules, your taste, what was learned, as plain text files</div>
+    </div>
+  </div>
+  <div class="abs box cloud" style="left:490px;top:142px;width:286px;height:560px">
+    <h2>Your cloud</h2><p class="s q" style="margin-bottom:12px">Remembers, reminds, posts</p>
+    <div class="g" style="gap:8px">
+      <div class="in"><b>Storeroom</b>topics, reels, your answers, numbers. The rules live here (Supabase, Postgres)</div>
+      <div class="in"><b>Private film shelf</b>films until two days after posting</div>
+      <div class="in"><b>Clock</b>looks every five minutes at what is due</div>
+      <div class="in"><b>Three small workers</b>mail, post, join</div>
+      <div class="in"><b>Vault</b>the keys of your channels, encrypted</div>
+      <div class="in"><b>Website</b>only the page itself, no data (Cloudflare)</div>
+    </div>
+  </div>
+  <div class="abs box you" style="left:856px;top:142px;width:211px;height:232px">
+    <h2>You</h2><p class="s" style="color:var(--you-ink);margin-bottom:12px">Decide</p>
+    <div class="g" style="gap:8px"><div class="in"><b>Your phone</b>watch, tap, done</div><div class="in"><b>Partners</b>if you have any, with their share</div></div>
+  </div>
+  <div class="abs box" style="left:856px;top:440px;width:211px;height:262px;background:#fff;border:1.5px solid var(--line)">
+    <h2>The apps</h2><p class="s q" style="margin-bottom:12px">Show it to the world</p>
+    <div class="g" style="gap:8px"><div class="in" style="background:var(--soft)"><b>Instagram</b>reel, cover, caption, first comment</div><div class="in" style="background:var(--soft)"><b>YouTube</b>uploaded as private, public at its time</div></div>
+  </div>
+  <div class="foot"><span class="key"><span><i style="background:var(--night)"></i>your Mac</span><span><i style="background:var(--cloud)"></i>your cloud</span><span><i style="background:var(--you)"></i>you. Amber means you on every page</span></span><span>3</span></div>
+</section>
+
+<!-- 4 what stays, what travels -->
+<section class="p">
+  <h1>What stays on your Mac, and what travels</h1>
+  <p class="lead">Nothing goes to the makers of Nightspool. There is no server of ours, no account with us and no counting of what you do. What does travel, goes only to accounts you opened yourself.</p>
+  <div class="abs box mac" style="left:56px;top:168px;width:380px;height:500px;padding:22px 24px">
+    <h2 style="font-size:20px">Never leaves the Mac</h2>
+    <div class="g" style="gap:18px;margin-top:16px">
+      <div><h3>Your voice recordings</h3><p class="s q">and the voice model that learned from them. They are also kept out of git, so they cannot slip into an upload</p></div>
+      <div><h3>Every take of your voice</h3><p class="s q">also the ones that were not used. Only the finished film goes on</p></div>
+      <div><h3>The key to your storeroom</h3><p class="s q">in the macOS Keychain, never in a file, and shut for the helper at night</p></div>
+      <div><h3>The raw material</h3><p class="s q">originals, layers, cuts and drafts of every film</p></div>
+      <div><h3>The rest of your Mac</h3><p class="s q">desktop, documents, photos, mail and messages. At night the helper cannot even look into them</p></div>
+    </div>
+  </div>
+  <div class="abs" style="left:476px;top:168px;width:591px">
+    <table>
+      <tr><th style="width:196px">Travels</th><th style="width:150px">Where to</th><th>Why</th></tr>
+      <tr><td><b>Scripts, facts, stills,</b> your rules and lessons</td><td>your helper: Anthropic, OpenAI or Google</td><td>it must read them to think. This runs on your own plan there</td></tr>
+      <tr><td><b>Finished film,</b> covers, texts, a short picture of the brain</td><td>your Supabase</td><td>so that you can watch it on your phone. The shelf is private</td></tr>
+      <tr><td><b>The approved film</b></td><td>Instagram, YouTube</td><td>that is the point. Your voice is in the film, so from here on it is public</td></tr>
+      <tr><td><b>Keys of your channels</b> and your mail</td><td>your Supabase, encrypted</td><td>so that posting works while the Mac sleeps</td></tr>
+      <tr><td><b>Emails</b></td><td>your own Gmail</td><td>"your reel is ready"</td></tr>
+      <tr><td><b>Search words</b></td><td>NASA, Wikimedia, Archive.org and others</td><td>to find real pictures</td></tr>
+    </table>
+    <div style="margin-top:20px;background:var(--soft);border-radius:12px;padding:14px 18px" class="s"><b>If you choose ElevenLabs instead of the voice on the Mac,</b> the spoken lines go there, and your recordings too if you let it clone your voice. That is your choice in the settings, never a silent fallback.</div>
+  </div>
+  <div class="foot"><span>Nightspool: how it is built</span><span>4</span></div>
+</section>
+
+<!-- 5 voice -->
+<section class="p">
+  <h1>Your voice, made on your Mac</h1>
+  <p class="lead">Five short recordings from your phone are enough. From then on every film speaks like you, without a subscription and without sending your voice to anybody.</p>
+  <div class="abs g" style="left:56px;top:178px;width:1011px;grid-template-columns:repeat(5,1fr);gap:0">
+    <div style="padding-right:22px"><div class="dot y">1</div><h2 style="margin:12px 0 4px">Record</h2><p class="s q">Five clips of 10 to 15 seconds: calm, told, hook, asks, close. Only steady hiss is lowered a little; the voice is not touched</p></div>
+    <div style="padding-right:22px"><div class="dot">2</div><h2 style="margin:12px 0 4px">Speak</h2><p class="s q">VoxCPM2 (Apache 2.0) reads the script on the graphics chip, a whole passage at a time so that the rhythm stays human. Several takes of each</p></div>
+    <div style="padding-right:22px"><div class="dot">3</div><h2 style="margin:12px 0 4px">Listen</h2><p class="s q">A second model (Whisper) writes down what it hears, without knowing the script. A misheard word means another take</p></div>
+    <div style="padding-right:22px"><div class="dot">4</div><h2 style="margin:12px 0 4px">Compare</h2><p class="s q">Every take is measured against your real recordings. The one that is understood and sounds most like you wins</p></div>
+    <div><div class="dot">5</div><h2 style="margin:12px 0 4px">Time</h2><p class="s q">The take is cut at its own pauses and every word gets its time. Later each picture hangs on a spoken word. Nothing is stretched or re-toned</p></div>
+  </div>
+  <svg width="1123" height="794" viewBox="0 0 1123 794" stroke="#17181b" stroke-width="2.5"><path d="M100 195H248M302 195H450M504 195H652M706 195H855" /></svg>
+  <div class="abs box mac" style="left:56px;top:446px;width:492px;height:252px;padding:22px 24px">
+    <h2>The booth has no internet</h2>
+    <p class="s q" style="margin-top:6px">At night the voice is made in a locked room of its own. The operating system allows that program:</p>
+    <div class="g s" style="grid-template-columns:auto 1fr;gap:7px 16px;margin-top:14px"><b>Read</b><span>the script and your recordings</span><b>Write</b><span>only into the sound folder of this one reel</span><b>Internet</b><span>none, not even to your own website</span><b>Keys</b><span>none. The Keychain is shut</span></div>
+  </div>
+  <div class="abs" style="left:588px;top:446px;width:479px">
+    <h2>Four ways to speak, one way to go on</h2>
+    <table style="margin-top:12px">
+      <tr><td style="width:172px"><b>On this Mac</b></td><td>free, private, 8 GB of memory are enough</td></tr>
+      <tr><td><b>ElevenLabs</b></td><td>your account there, your key in the Keychain</td></tr>
+      <tr><td><b>You speak yourself</b></td><td>you record each script; the timing is found in it</td></tr>
+      <tr><td><b>No voice</b></td><td>for channels that live from pictures and type</td></tr>
+    </table>
+    <p class="s q" style="margin-top:12px">Whatever you choose, the same files come out, so pictures, sound and checks stay the same. One film never speaks with two voices. Clone only your own voice, or one you have permission for.</p>
+  </div>
+  <div class="foot"><span>Nightspool: how it is built</span><span>5</span></div>
+</section>
+
+<!-- 6 one reel -->
+<section class="p">
+  <h1>One reel, from the idea to the post</h1>
+  <p class="lead">Ten stations. No station begins before the one before it is really finished; the tool refuses it. A mistake found on paper costs a minute, a mistake found in the film costs an hour.</p>
+  <svg width="1123" height="794" viewBox="0 0 1123 794" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M73 217H1000Q1050 217 1050 267V400Q1050 450 1000 450H73" stroke="#17181b"/></svg>
+  <div class="abs g" style="left:56px;top:200px;width:1011px;grid-template-columns:repeat(5,1fr)">
+    <div style="padding-right:20px"><div class="dot y">1</div><h2 style="margin:12px 0 3px">Topic</h2><p class="s q">Five ideas for the day it goes out, with scores. You choose, or the best one is taken</p><p class="s" style="margin-top:6px"><b>Topic scout</b></p></div>
+    <div style="padding-right:20px"><div class="dot">2</div><h2 style="margin:12px 0 3px">Research</h2><p class="s q">The sources are opened and read. Every fact is written down with its link</p></div>
+    <div style="padding-right:20px"><div class="dot">3</div><h2 style="margin:12px 0 3px">Script</h2><p class="s q">One question, three steps, one answer. The first line is clear in one second</p><p class="s" style="margin-top:6px"><b>Fact checker, viewer</b></p></div>
+    <div style="padding-right:20px"><div class="dot">4</div><h2 style="margin:12px 0 3px">Vision</h2><p class="s q">One world for this story: camera, light, sound, what every shot shows. Planned before anything is downloaded</p><p class="s" style="margin-top:6px"><b>Art director</b></p></div>
+    <div><div class="dot">5</div><h2 style="margin:12px 0 3px">Footage</h2><p class="s q" style="width:150px">Real pictures. The licence is read on the source's own page</p></div>
+  </div>
+  <div class="abs g" style="left:56px;top:433px;width:1011px;grid-template-columns:repeat(5,1fr);direction:rtl">
+    <div style="direction:ltr"><div class="dot">6</div><h2 style="margin:12px 0 3px">Voice</h2><p class="s q">Spoken in your voice, listened to, timed word by word</p></div>
+    <div style="direction:ltr;padding-right:20px"><div class="dot">7</div><h2 style="margin:12px 0 3px">Picture and sound</h2><p class="s q">Stills first, then the long render. Music, effects and voice are mixed line by line</p><p class="s" style="margin-top:6px"><b>Final checker,</b> early look</p></div>
+    <div style="direction:ltr;padding-right:20px"><div class="dot">8</div><h2 style="margin:12px 0 3px">Checks</h2><p class="s q">29 measurements on the finished file, then two judges watch it</p><p class="s" style="margin-top:6px"><b>Art director, final checker</b></p></div>
+    <div style="direction:ltr;padding-right:20px"><div class="dot y">9</div><h2 style="margin:12px 0 3px">Your yes</h2><p class="s q">On your phone: Approve, Change with a few words, or Skip. You pick the cover and can edit every text</p></div>
+    <div style="direction:ltr;padding-right:20px"><div class="dot c">10</div><h2 style="margin:12px 0 3px">Post</h2><p class="s q">Instagram and YouTube at your time, with caption, cover and first comment</p></div>
+  </div>
+  <div class="abs" style="left:56px;top:660px;width:1011px;background:var(--soft);border-radius:12px;padding:12px 18px"><b>How long it takes:</b> about one and a half to two hours of work for one reel on a Mac with 8 GB of memory. One channel makes 1 to 5 reels a day, as many as the night and your helper's plan allow.</div>
+  <div class="foot"><span><b>Bold names</b> are the agents that look with fresh eyes</span><span>6</span></div>
+</section>
+
+<!-- 7 director and agents -->
+<section class="p">
+  <h1>One director, seven pairs of fresh eyes</h1>
+  <p class="lead">One mind makes the film, so that it is one idea. But nobody judges their own work. The director sends agents that see only what they need and are never told what it hopes to hear.</p>
+  <div class="abs" style="left:56px;top:174px;width:640px">
+    <table>
+      <tr><th style="width:150px">Agent</th><th style="width:158px">When</th><th>The question it answers</th></tr>
+      <tr><td><b>Topic scout</b></td><td>before the choice</td><td>Which stories would people send to a friend on that day?</td></tr>
+      <tr><td><b>Fact checker</b></td><td>before the voice</td><td>Is every sentence true, and is every picture what we say it is?</td></tr>
+      <tr><td><b>Viewer</b></td><td>before the voice</td><td>Would an ordinary person understand this? It gets only the script, no background</td></tr>
+      <tr><td><b>Art director</b></td><td>plan, then film</td><td>Is this cinema, or only clean and boring?</td></tr>
+      <tr><td><b>Final checker</b></td><td>stills, then film</td><td>What is wrong that anybody could see or hear?</td></tr>
+      <tr><td><b>Insights analyst</b></td><td>after the numbers</td><td>Which one thing should change next?</td></tr>
+      <tr><td><b>Niche watcher</b></td><td>once a week</td><td>What works on similar channels right now?</td></tr>
+    </table>
+    <p class="s q" style="margin-top:14px">Each answer is a file that starts with <code>VERDICT: PASS</code> or <code>VERDICT: FIX</code>. The director may not write or change it. If the script or the film changes afterwards, the verdict no longer counts and the check is done again.</p>
+  </div>
+  <div class="abs box mac" style="left:736px;top:174px;width:331px;height:268px;padding:20px 22px">
+    <h2>Choose who does the thinking</h2>
+    <div class="g" style="gap:9px;margin-top:14px"><div class="in"><b>Claude Code</b>in daily use here</div><div class="in"><b>Codex</b>built in, newer</div><div class="in"><b>Antigravity</b>built in, newer</div></div>
+  </div>
+  <div class="abs" style="left:736px;top:466px;width:331px">
+    <h3>Written once, for all three</h3>
+    <p class="s q" style="margin-top:3px">Skills and agents are plain text in one folder. One command copies them into the form each helper reads.</p>
+    <h3 style="margin-top:14px">One lock for all three</h3>
+    <p class="s q" style="margin-top:3px">The rules of the night stand in one file and are translated for each helper.</p>
+    <h3 style="margin-top:14px">Your words stand above everything</h3>
+    <p class="s q" style="margin-top:3px">What you like or refuse is written into your rules with its date. Every agent reads them first.</p>
+  </div>
+  <div class="foot"><span>Nightspool: how it is built</span><span>7</span></div>
+</section>
+
+<!-- 8 film -->
+<section class="p">
+  <h1>How a film is drawn</h1>
+  <p class="lead">Films are code. The same script and the same pictures give the same film every time, every cut hangs on a spoken word, and a single line can be changed without starting again.</p>
+  <img class="abs" src="../pictures/films.jpg" alt="The five example films, made from NASA pictures" style="left:56px;top:164px;width:1011px;height:230px;object-fit:cover;object-position:50% 32%;border-radius:14px">
+  <p class="abs s q" style="left:56px;top:402px">The five example films that come with it. Pictures: NASA.</p>
+  <div class="abs g" style="left:56px;top:442px;width:1011px;grid-template-columns:repeat(4,1fr);gap:28px">
+    <div><h2>Flat photos become places</h2><p class="s q" style="margin-top:5px">A free model on the Mac guesses how far away everything in a photo is. The photo is taken apart into layers, and a camera flies between them.</p></div>
+    <div><h2>Many ways to draw</h2><p class="s q" style="margin-top:5px">A scene engine in Python (Skia), Remotion, or any web page: three.js, GSAP, SVG, canvas. Or another skill that you have. One command draws them all.</p></div>
+    <div><h2>Real pictures, honest licences</h2><p class="s q" style="margin-top:5px">NASA, Wikimedia, Archive.org, Library of Congress and more. A tool reads the licence on the source's page before a picture is used, and the credits are written along the way.</p></div>
+    <div><h2>Sound belongs to the picture</h2><p class="s q" style="margin-top:5px">Music, recorded rooms and effects are built for each film and step back under every spoken line. The end meets the beginning, so the film can loop.</p></div>
+  </div>
+  <div class="abs" style="left:56px;top:640px;width:1011px;background:var(--soft);border-radius:12px;padding:12px 18px"><b>Made for small Macs.</b> The voice model runs alone, films are drawn in parts and joined, and old working files are cleared every night. All of this was built and is used on a Mac with 8 GB of memory.</div>
+  <div class="foot"><span>Nightspool: how it is built</span><span>8</span></div>
+</section>
+
+<!-- 9 checks -->
+<section class="p">
+  <h1>29 things are measured before anybody watches</h1>
+  <p class="lead">Machines are good at counting and bad at taste. So a program measures the finished file, and only then do the agents and you look at it. One failed line, and the film goes back.</p>
+  <div class="abs g" style="left:56px;top:182px;width:1011px;grid-template-columns:repeat(4,1fr);gap:30px">
+    <div><div class="big">8</div><h2 style="margin:6px 0 10px">about the story</h2><div class="s g" style="gap:7px"><span class="rule" style="padding-top:7px">Strength of the first line</span><span class="rule" style="padding-top:7px">The first words come at once</span><span class="rule" style="padding-top:7px">The first thought is finished early</span><span class="rule" style="padding-top:7px">Number of words</span><span class="rule" style="padding-top:7px">The opening was never used before</span><span class="rule" style="padding-top:7px">The ending was never used before</span><span class="rule" style="padding-top:7px">The goodbye is a whole sentence</span><span class="rule" style="padding-top:7px">No phrase repeats from older reels</span></div></div>
+    <div><div class="big">5</div><h2 style="margin:6px 0 10px">about the voice</h2><div class="s g" style="gap:7px"><span class="rule" style="padding-top:7px">It is the voice you chose</span><span class="rule" style="padding-top:7px">What is heard is what was written</span><span class="rule" style="padding-top:7px">Pace, in words per minute</span><span class="rule" style="padding-top:7px">Clear, not muffled</span><span class="rule" style="padding-top:7px">Loud enough over the music, on every single line</span></div></div>
+    <div><div class="big">10</div><h2 style="margin:6px 0 10px">about the picture</h2><div class="s g" style="gap:7px"><span class="rule" style="padding-top:7px">Size and frame rate</span><span class="rule" style="padding-top:7px">Length of the film</span><span class="rule" style="padding-top:7px">Average length of a shot</span><span class="rule" style="padding-top:7px">Longest shot</span><span class="rule" style="padding-top:7px">Movement in the first half second</span><span class="rule" style="padding-top:7px">Something always moves</span><span class="rule" style="padding-top:7px">No black screen</span><span class="rule" style="padding-top:7px">The end joins the beginning</span><span class="rule" style="padding-top:7px">Shots that explain something</span><span class="rule" style="padding-top:7px">Shots that are built, not only played</span></div></div>
+    <div><div class="big">6</div><h2 style="margin:6px 0 10px">about the file</h2><div class="s g" style="gap:7px"><span class="rule" style="padding-top:7px">Loudness at −14 LUFS</span><span class="rule" style="padding-top:7px">No distorted peaks</span><span class="rule" style="padding-top:7px">No dead silence that nobody planned</span><span class="rule" style="padding-top:7px">Sound and picture end together</span><span class="rule" style="padding-top:7px">File size</span><span class="rule" style="padding-top:7px">A clean file without leftover notes</span></div></div>
+  </div>
+  <div class="abs" style="left:56px;top:650px;width:1011px;background:var(--soft);border-radius:12px;padding:12px 18px"><b>The limits belong to the channel.</b> A calm channel may have long shots, a silent one needs no voice. A channel that moves in with finished reels gets its limits from measuring them.</div>
+  <div class="foot"><span>Nightspool: how it is built</span><span>9</span></div>
+</section>
+
+<!-- 10 night -->
+<section class="p">
+  <h1>At night, the helper works behind a lock</h1>
+  <p class="lead">A program that thinks for itself and runs alone for hours should not be able to do everything. So the operating system of the Mac (Seatbelt) decides what each room may touch, not the good will of the helper.</p>
+  <div class="abs" style="left:56px;top:176px;width:1011px;height:388px;border-radius:16px;border:2px solid var(--ink)"></div>
+  <div class="abs" style="left:80px;top:190px;width:960px;display:flex;gap:14px;align-items:baseline"><h2 style="white-space:nowrap">The night watch</h2><p class="s q">an ordinary program without thinking. Holds the keys, locks the rooms, carries films up. Cannot approve or post</p></div>
+  <div class="abs g" style="left:80px;top:240px;width:963px;grid-template-columns:repeat(3,1fr);gap:18px">
+    <div class="box mac" style="height:304px;padding:18px 20px"><h2>Thinking room</h2><p class="s q">The director and the agents</p>
+      <div class="g" style="gap:9px;margin-top:12px;font-size:14.8px;line-height:1.42"><span><b>May write:</b> the reels and the notes of this channel. Not the tools, not your rules</span><span><b>May visit:</b> picture archives such as NASA and Wikimedia, and its own search</span><span><b>Shut:</b> desktop, documents, photos, mail, messages, passwords, GitHub, the storeroom, all other channels</span></div></div>
+    <div class="box mac" style="height:304px;padding:18px 20px"><h2>Voice booth</h2><p class="s q">Your voice is made here</p>
+      <div class="g" style="gap:9px;margin-top:12px;font-size:14.8px;line-height:1.42"><span><b>May write:</b> the sound folder of one reel</span><span><b>May visit:</b> nothing. There is no internet</span><span><b>Shut:</b> passwords and keys. The script is checked before it comes in: no links, no strange names, not too long</span></div></div>
+    <div class="box mac" style="height:304px;padding:18px 20px"><h2>Drawing room</h2><p class="s q">Films made from web pages</p>
+      <div class="g" style="gap:9px;margin-top:12px;font-size:14.8px;line-height:1.42"><span><b>May write:</b> the one reel it draws</span><span><b>May visit:</b> only programs on this Mac, because a browser and its page must talk to each other</span><span><b>Shut:</b> internet, voice, brain, passwords, private folders, the tools themselves</span></div></div>
+  </div>
+  <div class="abs g" style="left:56px;top:592px;width:1011px;grid-template-columns:1fr 1fr 1fr;gap:28px">
+    <div><h3>Every night starts by trying the doors</h3><p class="s q" style="margin-top:3px">A locked session really tries about 40 doors. One that should be shut stands open? Then there is no night, and you get a message.</p></div>
+    <div><h3>Text from outside is only text</h3><p class="s q" style="margin-top:3px">Comments from strangers are read by a helper that has no tools at all. A comment that gives orders can do nothing.</p></div>
+    <div><h3>It knows when to stop</h3><p class="s q" style="margin-top:3px">The night ends before your first post. If your plan's limit is used up, it waits and goes on.</p></div>
+  </div>
+  <div class="foot"><span>Nightspool: how it is built</span><span>10</span></div>
+</section>
+
+<!-- 11 yes -->
+<section class="p">
+  <h1>Nothing goes out without your yes</h1>
+  <p class="lead">The rule does not live in the website or in a prompt. It lives in the database, below everything else. The helper, the posting worker and even the owner's own tools meet the same wall.</p>
+  <svg width="1123" height="794" viewBox="0 0 1123 794" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M226 219H292" stroke="#17181b" marker-end="url(#k)"/><path d="M476 219H542" stroke="#17181b" marker-end="url(#k)"/><path d="M726 219H792" stroke="#17181b" marker-end="url(#k)"/>
+    <path d="M384 262V298Q384 312 370 312H156Q142 312 142 298V268" stroke="#c98a17" marker-end="url(#y)"/>
+  </svg>
+  <div class="abs" style="left:56px;top:178px;width:168px;height:82px;border-radius:12px;background:#fff;border:1.5px solid var(--line);padding:14px 16px"><h2>Waiting</h2><p class="s q">every new film</p></div>
+  <div class="abs" style="left:300px;top:178px;width:174px;height:82px;border-radius:12px;background:var(--you);padding:14px 16px;color:#2b1c00"><h2>Your answer</h2><p class="s">to exactly this film</p></div>
+  <div class="abs" style="left:550px;top:178px;width:174px;height:82px;border-radius:12px;background:var(--cloud-soft);padding:14px 16px"><h2>Approved</h2><p class="s q">has a time</p></div>
+  <div class="abs" style="left:800px;top:178px;width:267px;height:82px;border-radius:12px;background:var(--cloud-soft);padding:14px 16px"><h2>Posted</h2><p class="s q">the database is asked once more, at the last moment</p></div>
+  <div class="lab" style="left:168px;top:320px;width:240px;color:var(--you-ink)">Change: a new film, a new question</div>
+  <p class="abs s q" style="left:550px;top:282px;width:517px"><b style="color:var(--ink)">Skip</b> ends it. <b style="color:var(--ink)">Keep as backup</b> is a yes in advance: the film fills a time that would stay empty. Until 30 minutes before, you can still move it.</p>
+  <div class="abs" style="left:56px;top:372px;width:470px">
+    <table>
+      <tr><th style="width:226px">The wall</th><th>What it says</th></tr>
+      <tr><td>Every film begins without a yes</td><td><code>a new reel always waits for a yes</code></td></tr>
+      <tr><td>The yes belongs to one file. A changed film has another fingerprint</td><td><code>the film changed, please watch it again</code></td></tr>
+      <tr><td>Without a yes, nobody can start posting</td><td><code>no yes for this film</code></td></tr>
+      <tr><td>What was decided stays written, for the owner too</td><td><code>the history cannot be changed</code></td></tr>
+    </table>
+  </div>
+  <div class="abs mac" style="left:566px;top:372px;width:501px;border-radius:14px;padding:18px 22px">
+    <p class="s q" style="margin-bottom:8px">The real thing, from the storeroom:</p>
+<pre style="font-size:12.6px;line-height:1.55;white-space:pre-wrap;color:#eceef2"><span style="color:#8d939e">-- the lock: no reel may start posting
+-- without the yes, whoever asks</span>
+create function app.lock_posting() returns trigger ...
+begin
+  if new.state in ('posting', 'posted')
+     and old.state not in ('posting', 'posted')
+     and not app.cleared(new.id)
+  then raise exception
+    'no yes for this film: %', new.slug;
+  end if;
+  return new;
+end</pre>
+  </div>
+  <p class="abs s q" style="left:56px;top:694px;width:1011px">On YouTube the film waits as <b style="color:var(--ink)">private</b>. Only the cloud can make it public. With partners you decide who must agree: one of you, most, or all.</p>
+  <div class="foot"><span>Nightspool: how it is built</span><span>11</span></div>
+</section>
+
+<!-- 12 cloud -->
+<section class="p">
+  <h1>The cloud: a storeroom, a clock and three workers</h1>
+  <p class="lead">It is small on purpose, it belongs to you, and it fits into free plans. Because the clock is here and not on the Mac, reels go out even when the Mac is closed.</p>
+  <div class="abs box cloud" style="left:56px;top:172px;width:322px;height:524px;padding:20px 22px">
+    <h2>Every five minutes the clock asks</h2>
+    <div class="g s" style="gap:0;margin-top:12px">
+      <div style="padding:10px 0;border-bottom:1px solid #c5d8e5"><b>Is an email due?</b><br>topics, a film to watch, a reminder, something broken. Each one goes out once</div>
+      <div style="padding:10px 0;border-bottom:1px solid #c5d8e5"><b>Is a film due?</b><br>25 minutes before, both apps are prepared. At the time it goes public</div>
+      <div style="padding:10px 0;border-bottom:1px solid #c5d8e5"><b>Are numbers due?</b><br>after 24 and after 72 hours</div>
+      <div style="padding:10px 0;border-bottom:1px solid #c5d8e5"><b>New comments?</b><br>often in the first hours, seldom later. Suggested answers wait for your tap; the first ten can go out alone if you switch that on</div>
+      <div style="padding:10px 0;border-bottom:1px solid #c5d8e5"><b>Does a time stay empty?</b><br>then a backup you approved steps in</div>
+      <div style="padding:10px 0"><b>Do the keys still work?</b><br>once a day, so you hear it before a post fails</div>
+    </div>
+  </div>
+  <div class="abs" style="left:418px;top:172px;width:649px">
+    <h2>What happens at 9:00</h2>
+    <div class="g" style="grid-template-columns:96px 1fr;gap:0 18px;margin-top:10px">
+      <div class="rule" style="padding:9px 0"><b>at night</b></div><div class="rule s" style="padding:10px 0">The Mac has put the film on YouTube as private and on your private shelf</div>
+      <div class="rule" style="padding:9px 0"><b>8:35</b></div><div class="rule s" style="padding:10px 0">The worker asks the database: may this film be prepared? Instagram fetches and packs it. Nobody sees it yet</div>
+      <div class="rule" style="padding:9px 0"><b>9:00</b></div><div class="rule s" style="padding:10px 0">It asks again. Yes? Both apps go public. The first comment is written</div>
+      <div class="rule" style="padding:9px 0"><b>9:05</b></div><div class="rule s" style="padding:10px 0">You get an email with the links. If one app fails, the other goes on; three tries, then you are told</div>
+    </div>
+    <div class="g" style="grid-template-columns:1fr 1fr;gap:20px 32px;margin-top:22px">
+      <div><h3>Everybody sees only their own</h3><p class="s q" style="margin-top:3px">Every table has row rules. A partner of one channel cannot even count the reels of another.</p></div>
+      <div><h3>The website holds no secrets</h3><p class="s q" style="margin-top:3px">Plain JavaScript without a framework. It may talk to your storeroom and to nobody else; the browser enforces it.</p></div>
+      <div><h3>Login without a password</h3><p class="s q" style="margin-top:3px">A code by email. Strangers cannot sign up; partners need an invitation with a code.</p></div>
+      <div><h3>You see when something is wrong</h3><p class="s q" style="margin-top:3px">The Mac sends a heartbeat every minute. The page Live status has a light for every part.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Supabase: Postgres, storage, vault, edge functions, pg_cron. Cloudflare: static page. Gmail: emails</span><span>12</span></div>
+</section>
+
+<!-- 13 learning -->
+<section class="p">
+  <h1>It learns, one change at a time</h1>
+  <p class="lead">Many tools show you a dashboard and leave the thinking to you. Here the numbers go back into the next film, slowly enough that you can tell what really helped.</p>
+  <svg width="1123" height="794" viewBox="0 0 1123 794" fill="none" stroke="#17181b" stroke-width="4" stroke-linecap="round">
+    <path d="M402 220A180 180 0 0 1 456 268" marker-end="url(#k)"/><path d="M492 350A180 180 0 0 1 458 486" marker-end="url(#k)"/><path d="M366 562A180 180 0 0 1 258 562" marker-end="url(#k)"/><path d="M168 486A180 180 0 0 1 134 350" marker-end="url(#k)"/><path d="M170 268A180 180 0 0 1 222 221" marker-end="url(#k)"/>
+  </svg>
+  <div class="abs" style="left:232px;top:180px;width:162px;text-align:center"><h2>Numbers</h2><p class="s q">after 24 and 72 hours</p></div>
+  <div class="abs" style="left:436px;top:276px;width:150px"><h2>Compare</h2><p class="s q">each reel with your own usual one</p></div>
+  <div class="abs" style="left:388px;top:494px;width:170px"><h2>One idea</h2><p class="s q">one change, one number that decides</p></div>
+  <div class="abs" style="left:84px;top:494px;width:170px"><h2>Do it</h2><p class="s q">the next three reels carry it out</p></div>
+  <div class="abs" style="left:56px;top:276px;width:150px"><h2>Decide</h2><p class="s q">keep, drop, or two more tries</p></div>
+  <div class="abs" style="left:240px;top:336px;width:150px;text-align:center"><div class="big">5</div><p class="s q" style="margin-top:4px">reels with numbers, then the circle starts to turn</p></div>
+  <div class="abs" style="left:620px;top:176px;width:447px">
+    <table>
+      <tr><th style="width:212px">What is measured</th><th>What it judges</th></tr>
+      <tr><td>who stays after the first seconds</td><td><b>the first line and picture</b></td></tr>
+      <tr><td>how much of the film is watched</td><td><b>the middle:</b> pace, order, turns</td></tr>
+      <tr><td>how often it is sent to a friend</td><td><b>the moment worth sharing</b></td></tr>
+      <tr><td>new followers</td><td><b>the last line</b></td></tr>
+      <tr><td>views</td><td><b>topic, title and cover</b></td></tr>
+    </table>
+    <div class="g" style="gap:12px;margin-top:20px">
+      <div><h3>What worked is checked again</h3><p class="s q" style="margin-top:2px">with every later reel, and thrown out when it stops working. What was dropped never comes back.</p></div>
+      <div><h3>Your rules stand above the numbers</h3><p class="s q" style="margin-top:2px">If the numbers speak against a rule of yours, you get a question, not a change.</p></div>
+      <div><h3>Small numbers can fool everybody</h3><p class="s q" style="margin-top:2px">So it says how many reels a lesson rests on, and it does not promise views.</p></div>
+    </div>
+  </div>
+  <div class="abs" style="left:56px;top:690px;width:1011px;background:var(--you-soft);border-radius:12px;padding:12px 18px"><b>You can stop any experiment and any lesson with one tap.</b> A film you made by hand counts in the comparison like all others.</div>
+  <div class="foot"><span>Nightspool: how it is built</span><span>13</span></div>
+</section>
+
+<!-- 14 channels -->
+<section class="p">
+  <h1>Many channels, each with its own face</h1>
+  <p class="lead">A second channel must not look like the first one in other colours. So a look belongs to one channel, and the tools guard it.</p>
+  <div class="abs g" style="left:56px;top:176px;width:596px;gap:0">
+    <div class="rule" style="padding:12px 0"><h2>You choose the look from three real samples</h2><p class="s q" style="margin-top:3px">Photos, drawings, paper, maps, 3D or only type. No reel is made before you have chosen. A new look that comes too close to another channel is refused.</p></div>
+    <div class="rule" style="padding:12px 0"><h2>Channels cannot see each other</h2><p class="s q" style="margin-top:3px">Rules, voice, keys, films and lessons lie in separate folders. At night one channel cannot even open the others. Want the same look on purpose? Say so in your own words, and it is copied.</p></div>
+    <div class="rule" style="padding:12px 0"><h2>You make reels already? Move in</h2><p class="s q" style="margin-top:3px">It reads your style guide, fonts, templates, skills and finished reels, measures how they are made, and works in your style. Keys and passwords are never copied. Before it starts, it makes ten seconds of one of your reels again and puts both side by side.</p></div>
+    <div class="rule" style="padding:12px 0"><h2>Or keep making them yourself</h2><p class="s q" style="margin-top:3px">Drop a film into a folder. Calendar, your yes, posting, first comment, replies and numbers work the same.</p></div>
+    <div class="rule" style="padding:12px 0"><h2>Partners</h2><p class="s q" style="margin-top:3px">Invite people by email. Each has a role (owner, admin, viewer) and a share. You set who must agree: one, most, or all. The site shows the shares; it moves no money. Nobody gets in without your invitation. One special case: if you invite the maker of Nightspool as an admin, their single yes can be enough in that channel. The history then says so.</p></div>
+  </div>
+  <div class="abs" role="img" aria-label="The calendar" style="left:692px;top:176px;width:375px;height:206px;border-radius:12px;background:url(../pictures/calendar.png) -160px -254px / 860px auto"></div>
+  <p class="abs s q" style="left:692px;top:390px;width:375px">1 to 5 reels a day at your times. Drag a film to another day, or change only one day.</p>
+  <div class="abs" role="img" aria-label="The brain" style="left:692px;top:448px;width:375px;height:206px;border-radius:12px;background:url(../pictures/brain.jpg) -146px -112px / 690px auto"></div>
+  <p class="abs s q" style="left:692px;top:662px;width:375px">The brain shows the studio as it is now: channels, agents, skills, lessons. It is drawn from the real files.</p>
+  <div class="foot"><span>The channel in the pictures is invented</span><span>14</span></div>
+</section>
+
+<!-- 15 advantages -->
+<section class="p">
+  <h1>What is different here</h1>
+  <p class="lead">Other open projects do single parts of this very well: turning a topic into a video, cutting long videos, planning posts. Nightspool puts the whole way into one studio, with a person at the end of it.</p>
+  <div class="abs" style="left:56px;top:172px;width:1011px">
+    <table>
+      <tr><th style="width:150px"></th><th style="width:300px">The common way</th><th>In this studio</th></tr>
+      <tr><td><b>Voice</b></td><td class="q">sent to a service, paid per letter</td><td>your own voice, made on the Mac in a room without internet. Free, or ElevenLabs if you prefer</td></tr>
+      <tr><td><b>Your yes</b></td><td class="q">a switch: post by itself, or not</td><td>a wall in the database, tied to exactly the film you watched</td></tr>
+      <tr><td><b>Pictures</b></td><td class="q">generated, or stock found by keyword</td><td>real pictures from archives where the story has them, licence read at the source, credits written</td></tr>
+      <tr><td><b>Quality</b></td><td class="q">one model writes, builds and judges itself</td><td>agents that do not know what is hoped for, and 29 measurements</td></tr>
+      <tr><td><b>Safety</b></td><td class="q">the helper may do what you may do</td><td>locked rooms, set by the operating system, tried every night</td></tr>
+      <tr><td><b>Look</b></td><td class="q">one template for everybody</td><td>each channel has its own, and it is guarded</td></tr>
+      <tr><td><b>Learning</b></td><td class="q">a dashboard to read</td><td>one experiment at a time, decided by your own numbers</td></tr>
+      <tr><td><b>Posting</b></td><td class="q">your computer must be awake</td><td>the cloud posts while the Mac sleeps</td></tr>
+      <tr><td><b>Freedom</b></td><td class="q">one provider, credits per video</td><td>three helpers and two voice engines to choose from. Plain files, MIT licence, your own accounts</td></tr>
+      <tr><td style="border:0"><b>Cost</b></td><td class="q" style="border:0">another subscription</td><td style="border:0">the plan of your helper, which you may have already. The rest fits into free plans for one or two channels</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>Nightspool: how it is built</span><span>15</span></div>
+</section>
+
+<!-- 16 honest, start -->
+<section class="p">
+  <h1>Where it stands, and how to start</h1>
+  <p class="lead">Written in January 2027. We would rather tell you now than have you find out.</p>
+  <div class="abs g" style="left:56px;top:146px;width:1011px;grid-template-columns:1fr 1fr 1fr;gap:32px">
+    <div><h2 style="color:var(--good)">In real use</h2><div class="s g" style="gap:8px;margin-top:10px"><span class="rule" style="padding-top:8px">Claude Code by day and at night</span><span class="rule" style="padding-top:8px">The own voice on a Mac with 8 GB</span><span class="rule" style="padding-top:8px">Website, calendar, approval, emails</span><span class="rule" style="padding-top:8px">Posting on Instagram and YouTube</span></div></div>
+    <div><h2>Tested, but not yet by many people</h2><div class="s g" style="gap:8px;margin-top:10px"><span class="rule" style="padding-top:8px">Setup on a fresh Mac</span><span class="rule" style="padding-top:8px">Moving in with an existing channel</span><span class="rule" style="padding-top:8px">Learning from numbers over many weeks</span><span class="rule" style="padding-top:8px">Codex and Antigravity for a whole night, and ElevenLabs with a real key: not tried yet</span></div></div>
+    <div><h2>Good to know</h2><div class="s g" style="gap:8px;margin-top:10px"><span class="rule" style="padding-top:8px">Only for Macs with an Apple chip and macOS 15. Windows and Linux are possible, not built yet</span><span class="rule" style="padding-top:8px">One reel uses a good part of a day's share of your helper's plan</span><span class="rule" style="padding-top:8px">You are responsible for facts, pictures, music and the rules of the apps</span></div></div>
+  </div>
+  <div class="abs mac" style="left:56px;top:404px;width:486px;height:288px;border-radius:14px;padding:22px 26px">
+    <h2>Try it in three lines</h2>
+<pre style="margin:14px 0 14px;font-size:13.4px;line-height:1.75;color:#eceef2">git clone https://github.com/sahajIET/nightspool.git
+cd nightspool
+./setup.sh</pre>
+    <p class="s q">It asks one thing at a time and can be stopped at any point. After the first five steps your Mac makes a small example film, before you need any account.</p>
+    <p class="s" style="margin-top:12px">The whole way in eleven stations: <b>docs/setup.md</b></p>
+  </div>
+  <div class="abs" style="left:582px;top:404px;width:485px">
+    <table>
+      <tr><th style="width:104px">Folder</th><th>What is in it</th></tr>
+      <tr><td><code>studio/</code></td><td>45 tools that make, check and record reels</td></tr>
+      <tr><td><code>night/</code></td><td>the night, its rooms and their doors</td></tr>
+      <tr><td><code>cloud/</code></td><td>website, database rules, emails, posting</td></tr>
+      <tr><td><code>.claude/</code></td><td>the director, its skills, the seven agents</td></tr>
+      <tr><td><code>examples/</code></td><td>five ways to build a film, with their code</td></tr>
+      <tr><td><code>setup/</code></td><td>the setup</td></tr>
+    </table>
+    <p class="s q" style="margin-top:12px">Every part has tests: tools, night, website and database.</p>
+  </div>
+  <div class="foot"><span>MIT licence. Not connected with Anthropic, OpenAI, Google, Meta, Supabase, Cloudflare or ElevenLabs. NASA does not endorse this project</span><span>16</span></div>
+</section>
+</body>
+</html>
