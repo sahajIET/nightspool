@@ -32,6 +32,11 @@ class Pulse(unittest.TestCase):
         with mock.patch.object(P.subprocess, 'run') as run:
             for a in (None, {}, dict(plan=self.plan('2026-12-30T21:00:00'), paused=True, night=True), dict(plan=self.plan('2026-12-30T21:00:00'), paused=False, night=False)): P.follow(a, NOW)
             run.assert_not_called()
+    def test_the_switch_is_remembered_for_a_night_without_internet(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(P, 'LOGS', pathlib.Path(t)/'logs'):
+            f = pathlib.Path(t)/'logs/.switch'
+            for answer, want in ((dict(night=True, paused=False), 'on'), (dict(night=False, paused=False), 'off'), (dict(night=True, paused=True), 'off')): P.remember(answer); self.assertEqual(f.read_text(), want)
+            for nothing in (None, {}, dict(plan={})): P.remember(nothing); self.assertEqual(f.read_text(), 'off')      # no answer: the last word stays
     def test_lock(self):
         log = '23:30:01  night for x begins\n23:30:02  the Mac lock is on: 40 doors checked'; self.assertEqual(P.lock_since(log, True), dict(since='23:30', doors=40)); self.assertEqual(P.lock_since('23:31:02  the Mac lock is on: the doors could not', True)['doors'], 0); self.assertIsNone(P.lock_since(log, False)); self.assertIsNone(P.lock_since('23:30:01  night', True))
     def test_limits_are_asked_rarely_and_old_ones_are_not_shown(self):

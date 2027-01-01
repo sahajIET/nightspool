@@ -75,6 +75,7 @@ const closes = (c, day) => { const at = (c.night_at || '00:30').slice(0, 5), bef
 const nextChoice = c => [-1, 0, 1, 2].map(n => new Intl.DateTimeFormat('sv-SE', { timeZone: c.timezone, dateStyle: 'short' }).format(new Date(Date.now() + n * 864e5))).find(d => closes(c, d) > Date.now());
 const inTime = (t, c) => Date.now() < closes(c, t.offered_for);
 const openTopics = (T, c) => {
+  if (!nightOn(c)) return 0;                                                // nobody would make them
   const L = T.filter(t => t.channel_id === c.id && t.state !== 'saved' && inTime(t, c)), taken = L.filter(t => t.state !== 'offered').length;
   return L.some(t => t.state === 'offered') ? Math.max(0, Math.min(5, c.post_times.length) - taken) : 0;
 };

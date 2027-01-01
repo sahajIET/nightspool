@@ -6,4 +6,4 @@ import sys,json
 d=json.loads(sys.stdin.read() or '{}')
 if 'rows' not in d: sys.exit(3 if '$i'=='1' else print('$1: did not run:', json.dumps(d)[:300]))
 o=d['rows'][0]['outcome']; print('$1:', o['passed'],'of',o['of'], o['failed'] or '')" && return; sleep 3; done; }
-for L in "storeroom clock backup calendar plan posting topics" "songs texts comments live schedule partners superadmin$(supabase migration list --remote=$REF 2>/dev/null | grep -q '20261230080000.*20261230080000' && echo ' channels') brain"; do for t in $L; do one $t & done; wait; done
+for L in "storeroom clock backup calendar plan posting topics night" "songs texts comments live schedule partners superadmin$(supabase migration list --remote=$REF 2>/dev/null | grep -q '20261230080000.*20261230080000' && echo ' channels') brain"; do for t in $L; do one $t & done; wait; done

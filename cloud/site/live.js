@@ -57,7 +57,7 @@ const lights = id => {
   add('supabase', 'supabase', 'Supabase', off ? 'bad' : slow ? 'bad' : 'good', off ? 'The storeroom does not answer' : slow ? 'The clock has stopped, nothing goes out by itself' : 'Storeroom and clock are running', off ? '' : `${tick ? `Last tick ${ago(new Date(Date.now() - since(tick)))}` : 'No tick yet'}${feed.line ? ', this page is live' : ''}`);
   const awake = hc?.at && since(hc.at) < 3.5 * 6e4, mac = hc?.mac || {}, C = mac.claude || {}, make = awake ? mac.making || [] : [];
   add('mac', 'apple', whose, !hc?.at ? 'rest' : awake ? 'good' : 'rest', off ? 'Not known right now' : !hc?.at ? 'No sign of life yet' : awake ? (mac.night?.running ? 'Awake, the night run is working' : 'Awake') : `Asleep or off since ${since(hc.at) < 864e5 ? time(hc.at, z) : when(hc.at, z)}`,
-    !hc?.at ? '' : [mac.night && (mac.night.on ? `Night run every day at ${hc.night ? time(hc.night.search, z) : '11:30 pm'}` : 'The night run is off'), mac.free != null && `${mac.free} GB free`].filter(Boolean).join(', '));
+    !hc?.at ? '' : [mac.night && (mac.night.on && nightOn(chans.find(c => c.id === id) || {}) ? `Night run every day at ${hc.night ? time(hc.night.search, z) : '11:30 pm'}` : 'The night run is off'), mac.free != null && `${mac.free} GB free`].filter(Boolean).join(', '));
   const left = loginEnds(hc), plan = C.by === 'key' ? 'With an own API key' : C.plan ? `${C.plan[0].toUpperCase()}${C.plan.slice(1)} plan` : '';
   const E = engineOf(hc);
   add('claude', E.id, E.name, C.in == null ? 'rest' : !C.in ? 'bad' : (awake && C.limit) || (left != null && left <= 14) ? 'warn' : awake ? 'good' : 'rest',

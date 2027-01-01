@@ -51,6 +51,14 @@ N.cloud=lambda *a,**k:(True,'2027-01-01 09:00, 2027-01-01 19:00'); ck('topics ar
 C0=N.cloud; J=lambda **k: json.dumps(dict(dict(day='2027-03-02',search='2027-03-01T18:00:00+00:00',start='2027-03-01T19:00:00+00:00',closes='2027-03-01T19:45:00+00:00',ends='2027-03-02T02:10:00+00:00',want=5,timezone='Europe/Paris',voice={'engine':'elevenlabs'}),**k))
 N.cloud=lambda *a,**k:(True,J()); p=N.plan(); here=lambda s:dt.datetime.fromisoformat(s).astimezone().replace(tzinfo=None); ck('the night comes from the website, in the time of this Mac',(p['day'],p['start'],p['ends'],p['want'],p['zone'],p['voice'])==(dt.date(2027,3,2),here('2027-03-01T19:00:00+00:00'),here('2027-03-02T02:10:00+00:00'),5,'Europe/Paris','elevenlabs'),p)
 for title,answer in (('no connection',(False,'NO  no connection')),('an odd answer',(True,'null'))): N.cloud=lambda *a,**k: answer; p=N.plan(dt.date(2026,12,27)); ck(f'{title}: the usual night',(p['start'],p['closes'],p['ends'],p['want'],p['voice'])==(dt.datetime(2026,12,27,0,30),dt.datetime(2026,12,27,1,15),dt.datetime(2026,12,27,7,40),2,'device'),p)
+# the switch on the website
+for title,k,want in (('on',{},False),('switched off',dict(night=False),True),('everything paused',dict(paused=True),True),('an older storeroom says nothing about it',dict(night=None,paused=None),False)): N.cloud=lambda *a,**q:(True,J(**k)); ck(f'the switch: {title}',N.resting() is want)
+SW=N.LOGS/'.switch'; SW.parent.mkdir(parents=True,exist_ok=True); N.cloud=lambda *a,**k:(False,'NO  no connection')
+for said,want in (('off',True),('on',False),(None,False)): SW.write_text(said) if said else SW.unlink(missing_ok=True); ck(f'no connection: the last known word counts ({said})',N.resting() is want)
+N.cloud=C0; REST=N.resting; N.A.reels=None; N.resting=lambda: any(c[0]=='push' for c in calls)
+c,s,n,t=night('off in between',topics=1); ck('switched off while the first reel is made: it is finished, no second one is begun',sum(x[0]=='push' for x in c)==1 and s[:2]==['made','offered'],(c,s)); ck('and the diary says why',any('switched off' in str(x) for x in calls),calls)
+N.resting=lambda: True; c,s,n,t=night('off before the choice',topics=1); ck('switched off after the topics came: nothing is made, and nobody waits until 1:15',not any(x[0]=='push' for x in c) and t<dt.datetime(2026,12,27,0,30) and 'made' not in s,(c,s,t)); N.resting=REST; N.A.reels=2
+OBEY=lambda *a: N.obeys(N.ap.parse_args(list(a))); ck('the alarm of every night obeys the switch',OBEY() and OBEY('--channel','x')); ck('a test night that somebody asked for does not',not OBEY('--reels','1') and not OBEY('--part','topics') and not OBEY('--date','2026-12-27'))
 N.cloud=C0; ck('the lock is complete',N.locked()); LS=json.loads(N.lock_file().read_text())['sandbox']['filesystem']; ck('only this studio stays readable, Documents is shut',LS['allowRead'][0]=='/'+str(N.ROOT) and '~/Documents' in LS['denyRead'],LS)
 RUN=N.subprocess.run
 def tried(text):

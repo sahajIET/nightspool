@@ -323,7 +323,7 @@ async function calendar(y = 0) {
       t = { ...c, post_times: T },
       n = nightFor(t),
       p = M.reel && predict(Math.max(Date.now(), n.start + 10 * 6e4), n.ends, M.limits, M.reel, T.length);
-    if (!p || p.likely.length >= T.length) return '';
+    if (!nightOn(c) || !p || p.likely.length >= T.length) return '';
     return `The next night can make about ${p.likely.length || 'none'} of these ${T.length} by ${time(n.ends, z)}. The other places use your backups.`;
   };
   const ask4 = async () => {

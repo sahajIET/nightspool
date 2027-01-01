@@ -7,6 +7,7 @@
   room                                                                 how many more reels fit into the plan before the night makes no new ones
   free [DATE]                                                          the next two free posting times from that day on: this is when a new reel really goes out
   night [DATE]                                                         when the night for that day starts, closes its choice and ends, how many reels it should make, and with which voice
+  nightrun on|off                                                      the switch "Night run" on the website, when the night was switched on or off here on the Mac (night/switch.sh does it)
   topics FILE.json                                                     tonight's topics: [{question, surprise, risk, source, score, tag}], for tomorrow or --on DATE
   chosen DATE                                                          the topics for that day as JSON: yours first, then the ones taken by score
   carry DATE                                                           topics the owner chose for an earlier day that were never made
@@ -136,6 +137,7 @@ def free(a):
             if s not in T and s > now.strftime('%Y-%m-%d %H:%M'): F.append(s)
     print(', '.join(F[:2]))
 def night(a): print(json.dumps(go('POST', '/rest/v1/rpc/night_plan', dict(p_channel=CH, p_day=a[0] if a else None))))
+def nightrun(a): on = a[0] == 'on'; go('PATCH', f'/rest/v1/channels?id=eq.{CH}', dict(night=on)); say(['settings', f"the night run was switched {'on' if on else 'off'} on the Mac"])      # night/switch.sh tells the website, so that its switch shows the truth
 def chosen(a): print(json.dumps(go('GET', f'/rest/v1/topics?channel_id=eq.{CH}&offered_for=eq.{a[0]}&state=in.(chosen,making)&select=id,question,surprise,risk,source,score,state,chosen_by,chosen_at&order=score.desc.nullslast')))
 def carry(a): print(json.dumps(go('GET', f'/rest/v1/topics?channel_id=eq.{CH}&offered_for=lt.{a[0]}&state=eq.chosen&chosen_by=not.is.null&saved_at=is.null&select=question,surprise,risk,source,score,tag&order=offered_for.desc&limit=3')))
 def topic(a): go('PATCH', f'/rest/v1/topics?id=eq.{a[0]}', dict(state=a[1]))
@@ -153,7 +155,7 @@ def clean(a):
     for x in X: go('DELETE', '/storage/v1/object/films', {'prefixes': [x['film_path'], x['preview_path'], *x['cover_paths']]}); print('films removed from the cloud:', x['slug'])
     print('done; the films on this Mac stay')
 if __name__ == '__main__':
-    A = sys.argv[1:]; DO = dict(push=push, pull=pull, topics=topics, chosen=chosen, saved=saved, forward=forward, carry=carry, topic=topic, say=say, status=status, clean=clean, room=room, free=free, night=night, youtube=youtube, keys=keys, apps=apps, songs=songs, replies=replies, brain=brain)
+    A = sys.argv[1:]; DO = dict(push=push, pull=pull, topics=topics, chosen=chosen, saved=saved, forward=forward, carry=carry, topic=topic, say=say, status=status, clean=clean, room=room, free=free, night=night, nightrun=nightrun, youtube=youtube, keys=keys, apps=apps, songs=songs, replies=replies, brain=brain)
     if not A or A[0] not in DO: sys.exit(__doc__)
     if A == ['replies'] and len(C.CHANNELS) > 1 and not os.environ.get('NIGHTSPOOL_CHANNEL'):      # the job of macOS: all channels, one after the other
         sys.exit(max(subprocess.run([sys.executable, __file__, 'replies'], env=dict(os.environ, NIGHTSPOOL_CHANNEL=c)).returncode for c in C.CHANNELS))

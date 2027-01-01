@@ -29,6 +29,7 @@ const lockNote = c => {
 
 const tonight = c => {
   const M = macOf(c), n = nightFor(c), room = roomFor(c), full = !M.night?.running && !room, z = c.timezone, planned = (c.stock || 6) - room;
+  if (!nightOn(c) && !M.night?.running) return h('section', { class: 'tonight' }, h('header', {}, h('h2', {}, 'The night run is off'), admin(c) && h('a', { class: 'link', href: '#settings' }, c.paused ? 'Settings' : 'Turn it on')), h('p', {}, c.paused ? 'Everything is paused, so no topics and no new reels are made.' : 'No topics and no new reels are made at night. What you have approved still goes out at its time.'));
   return h('section', { class: 'tonight' }, h('header', {}, h('h2', {}, M.night?.running ? 'The night is running' : Date.now() > n.search ? 'Tonight' : `Next night, ${when(n.start, z)}`), admin(c) && h('a', { class: 'link', href: '#settings' }, 'Change the start')),
     full ? h('p', {}, h('b', {}, 'No new reel is needed'), `. ${planned} reels are planned or wait for your yes, and that is enough. New ones are made when a place gets free.`) : estimate(c, n, Math.min(room || c.post_times.length, c.post_times.length)), gauges(c));
 };

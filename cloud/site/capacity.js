@@ -23,6 +23,9 @@ const readyTimes = (start, end, five, week, minutes, takeFive, takeWeek, most = 
   return out;
 };
 
+// is the night run switched on here? Off: no topics and no new reels at night
+const nightOn = c => c.night !== false && !c.paused;
+
 // the night that is running or comes next, for any start and any posting times. The same rule as app.night in the storeroom
 const inZone = (d, t, z) => {
   const g = Date.parse(`${d}T${t}:00Z`), shown = new Intl.DateTimeFormat('sv-SE', { timeZone: z, dateStyle: 'short', timeStyle: 'medium' }).format(new Date(g));

@@ -43,6 +43,8 @@
 
 | | |
 |---|---|
+| No new reels at night, but everything else goes on | On the website: **Settings, Night run**. A reel that is being made is finished first |
+| A short break from everything | On the website: **Settings, Pause everything**. Nothing is made and nothing is posted |
 | Stop everything | `bash night/switch.sh off; bash night/replies.sh off; bash night/pulse.sh off` |
 | Get the newest version | `./setup.sh update`. Your channel, rules, keys and reels stay as they are |
 | Remove it | Stop everything, delete the folder, and delete the projects at Supabase and Cloudflare |

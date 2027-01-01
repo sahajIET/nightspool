@@ -38,7 +38,7 @@ Open Terminal, `cd my-studio`, then `claude` (or `codex`, or `agy`). Write it in
 
 1. **Day 1:** choose a look, make one reel by day, watch how it is done. Say what you would change.
 2. **Day 2 and 3:** one reel a day. Repeat what you liked. By then the rules sound like you.
-3. **Day 4:** switch on the night: `bash night/switch.sh on`, and set your times in the calendar.
+3. **Day 4:** set the night up once on your Mac: `bash night/switch.sh on`, and set your times in the calendar. From then on you turn it on and off on the website, under **Settings, Night run**.
 4. **From then on:** keep three or four approved reels in the calendar, so that a bad night never leaves a hole. Extra ones become **spare reels**.
 5. **From the fifth reel with numbers on** the studio tries one change at a time by itself, and keeps what works. **Brain** and **Results** show what it is trying; you can stop it there.
 
@@ -52,7 +52,7 @@ Open Terminal, `cd my-studio`, then `claude` (or `codex`, or `agy`). Write it in
 | **Calendar** | 1 to 5 reels a day, your times. Drag reels to other days |
 | **Comments** | suggested answers. The studio can answer the first ones by itself if you switch that on |
 | **Results** | what worked, and what the studio is learning |
-| **Settings** | when the night starts, the first posting day, voice, songs, automatic replies. All off at first |
+| **Settings** | **Night run** on and off, when it starts, the first posting day, voice, songs, automatic replies. All off at first |
 | **Live status** | a light for every part |
 
 ## More channels

@@ -149,7 +149,7 @@ Your account must be **Creator** or **Business** (Instagram app: Settings, *Acco
 ### The night
 
 - **The heartbeat** tells your website that your Mac is awake. Say yes.
-- **The night run** makes reels while you sleep, with your own plan. You can say no now and `bash night/switch.sh on` later. The Mac must stay open and plugged in.
+- **The night run** makes reels while you sleep, with your own plan. You can say no now and `bash night/switch.sh on` later. Once it is set up, the switch **Night run** on the website (Settings) turns it on and off. The Mac must stay open and plugged in.
 
 ## 100 · Your first reel goes out
 

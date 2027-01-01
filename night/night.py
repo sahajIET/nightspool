@@ -29,6 +29,15 @@ def plan(day=None):                                 # the night as the owner set
     ok, o = cloud('night', *([str(day)] if day else []), t=60); here = lambda t: dt.datetime.fromisoformat(t).astimezone().replace(tzinfo=None)
     try: p = json.loads(o) if ok else {}; return dict(day=dt.date.fromisoformat(p['day']), **{k: here(p[k]) for k in ('search', 'start', 'closes', 'ends')}, want=int(p['want']), zone=p['timezone'], voice=(p.get('voice') or {}).get('engine', 'device'))
     except (ValueError, KeyError, TypeError): d = day or (NOW()+dt.timedelta(hours=6)).date(); at = lambda h, m: dt.datetime.combine(d, dt.time(h, m)); return dict(day=d, search=at(0, 30)-dt.timedelta(hours=1), start=at(0, 30), closes=at(1, 15), ends=at(7, 40), want=2, zone='Asia/Kolkata', voice='device')
+def obeys(a): return not (a.reels or a.date or a.part != 'all')      # the alarm of every night listens to the switch on the website; a test night that somebody asks for on the Mac does not
+def resting():                                      # is the switch "Night run" off, or is everything paused? Without internet the last word counts that studio/pulse.py has heard
+    ok, o = cloud('night', t=60)
+    try: p = json.loads(o) if ok else None
+    except ValueError: p = None
+    if isinstance(p, dict) and 'day' in p: return p.get('night') is False or bool(p.get('paused'))
+    try: return (LOGS/'.switch').read_text().strip() == 'off'
+    except OSError: return False
+def off(): return obeys(A) and resting()
 def lock_file():                                    # settings.json with the real place of this studio in it: "Documents" is shut, only this folder stays readable
     f = LOGS/'.settings.json'; f.parent.mkdir(parents=True, exist_ok=True); s = json.loads((N/'settings.json').read_text().replace('{STUDIO}', str(TOP))); X = s['sandbox']['filesystem']
     if ROOT != TOP: X['denyWrite'] += [str(TOP/x) for x in ('studio', 'night', 'cloud', 'setup', 'examples', 'templates', 'docs', '.claude', '.agents', '.codex', 'AGENTS.md', 'CLAUDE.md', '.git', 'studio.json')]
@@ -175,6 +184,7 @@ def topics():
 def chosen(): ok, o = cloud('chosen', D, t=120); return sorted(json.loads(o), key=lambda c: not c.get('chosen_by')) if ok else []      # the owner's own choice comes first
 def wait_for_choice():                              # all chosen and 10 minutes old, or the choice has closed and the clock has filled the places
     while NOW() < P['closes']+dt.timedelta(minutes=6):
+        if off(): return []
         C = chosen()
         if len(C) >= P['want'] and all(dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(c['chosen_at']) > dt.timedelta(minutes=10) for c in C): break
         time.sleep(60)
@@ -206,9 +216,12 @@ def make():
         if r.get('old') or r.get('posted'): continue
         if ap.get('answer') == 'change' and ap.get('of') == S.film(n): todo.append((n, f'This reel is finished, but the owner asked for a change: "{ap["words"]}". Write that into `brain/rules.md` words first if it is a rule for every reel (the file is locked at night: put it into `brain/diary/{D}/notes.md`). Change only what they asked, and check again what the change touches.', None))
         elif r.get('night') and not ap and S.missing(n, r): todo.append((n, 'This reel was started on an earlier night. Finish it.', r['night'].get('topic')))
-    left = min(max(0, (A.reels or P['want'])-len(todo)), room()); C = wait_for_choice() if left else []; say('night', f'making {min(left, len(C))+len(todo)} reels: '+', '.join([t[0] for t in todo]+[c['question'] for c in C[:left]]))
+    left = min(max(0, (A.reels or P['want'])-len(todo)), room()); C = wait_for_choice() if left else []
+    if off(): say('night', 'the night run was switched off on the website, so nothing is made'); todo, left, C = [], 0, []
+    else: say('night', f'making {min(left, len(C))+len(todo)} reels: '+', '.join([t[0] for t in todo]+[c['question'] for c in C[:left]]))
     total = len(todo)+min(left, len(C))
     for i in range(total):
+        if i and off(): say('night', 'the night run was switched off on the website, so no further reel is begun'); break
         until = min(end, NOW()+max((end-NOW())/(total-i), dt.timedelta(minutes=1.3*one['slow'] if one else 0)))      # a fair part of the night, but never less than a reel has really needed
         if i < len(todo): produce(todo[i][0], todo[i][1], until, todo[i][2]); continue
         C = [c for c in chosen() if c['state'] == 'chosen']                     # asked again before each reel: the owner may have changed their mind meanwhile
@@ -223,7 +236,9 @@ def make():
         if c['state'] == 'chosen': (say('night', f"first on tomorrow's list: {c['question']}") if c.get('chosen_by') else cloud('topic', c['id'], 'offered'))
 
 if __name__ == '__main__':
-    A = ap.parse_args(); P = plan(A.date); D = P['day']; COUNT = max(5, P['want']+3); (N/'logs').mkdir(exist_ok=True); L = open(N/'logs/.running', 'a+'); told = False      # this Mac can make reels for one channel at a time; the others wait for their turn
+    A = ap.parse_args(); P = plan(A.date); D = P['day']; COUNT = max(5, P['want']+3); (N/'logs').mkdir(exist_ok=True)
+    if off(): log('the night run is switched off on the website, or everything is paused: nothing is made tonight'); sys.exit(0)
+    L = open(N/'logs/.running', 'a+'); told = False      # this Mac can make reels for one channel at a time; the others wait for their turn
     while True:
         try: fcntl.flock(L, fcntl.LOCK_EX | fcntl.LOCK_NB); break
         except OSError:

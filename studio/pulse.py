@@ -95,6 +95,12 @@ def alarm(plan, now, set_at, have_run, night):
     return ('start',) if late and not have_run else None
 
 
+def remember(answer):
+    """The switch on the website, kept on this Mac: night/night.py asks the website itself, and looks here when there is no internet."""
+    if not answer or 'night' not in answer: return
+    LOGS.mkdir(parents=True, exist_ok=True); (LOGS/'.switch').write_text('on' if answer['night'] and not answer.get('paused') else 'off')
+
+
 def follow(answer, now=None):
     now = now or dt.datetime.now(); p = (answer or {}).get('plan')
     if not p or answer.get('paused') or not answer.get('night'): return
@@ -116,7 +122,7 @@ if __name__ == '__main__':
         sys.exit(max(subprocess.run([sys.executable, __file__], env=dict(os.environ, NIGHTSPOOL_CHANNEL=c)).returncode for c in C.CHANNELS))
     data = beat()
     if '--show' in sys.argv: sys.exit(print(json.dumps(data, indent=1, ensure_ascii=False)))
-    follow(send(data))
+    answer = send(data); remember(answer); follow(answer)
     if dt.datetime.now().minute % 5 == 0:            # the living brain on the website: only sent when something in the studio has changed
         try: subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('cloud.py')), 'brain', '--if-new'], env=dict(os.environ, NIGHTSPOOL_CHANNEL=C.ID), capture_output=True, timeout=50)
         except subprocess.TimeoutExpired: pass

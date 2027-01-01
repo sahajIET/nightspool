@@ -1,0 +1,28 @@
+-- the night run as a switch: who may turn it, what the Mac is told, and that it stays off. Invented data, everything is taken back
+begin;
+create temp table result (n serial, what text, ok boolean);
+create function pg_temp.note(what text, ok boolean) returns void language sql as $$ insert into result (what, ok) values (what, coalesce(ok, false)) $$;
+create function pg_temp.is(what text, got text, want text) returns void language sql as $$ insert into result (what, ok) values (case when got is not distinct from want then what else what || ' | got: ' || coalesce(got, 'null') end, got is not distinct from want) $$;
+create function pg_temp.who(e text) returns text language sql as $$ select left(set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'email', e)::text, true), 0) $$;
+create function pg_temp.set(j text) returns text language plpgsql as $$ begin perform public.set_channel('t_s', j::jsonb); return 'ok'; exception when others then return 'NO ' || sqlerrm; end $$;
+create function pg_temp.now() returns text language sql as $$ select night::text from public.channels where id = 't_s' $$;
+create function pg_temp.k(at text) returns text language sql as $$ select coalesce(string_agg(kind, ',' order by kind), '-') from app.due(at::timestamptz) where channel = 't_s' $$;
+insert into public.channels (id, name, handle, night) values ('t_s', 'S', '@s', true); update public.people set is_owner = false, super_on = false where is_owner;
+insert into public.people (id, email, name, is_owner) values ('00000000-0000-0000-0000-0000000000f1', 'a@example.com', 'A', false), ('00000000-0000-0000-0000-0000000000f2', 'v@example.com', 'V', false), ('00000000-0000-0000-0000-0000000000f3', 'n@example.com', 'N', false);
+insert into public.channel_people (channel_id, person_id, role) values ('t_s', '00000000-0000-0000-0000-0000000000f1', 'approver'), ('t_s', '00000000-0000-0000-0000-0000000000f2', 'viewer');
+insert into public.pulse (channel_id, data) values ('t_s', '{"night":{"on":true}}');
+select pg_temp.is('while it is on, the topics email is due', pg_temp.k('2027-03-02 00:30+05:30'), 'topics');
+select pg_temp.who('v@example.com'); select pg_temp.is('a viewer cannot turn it', pg_temp.set('{"night":false}') || pg_temp.now(), 'NO you can watch this channel, but not change ittrue');
+select pg_temp.who('n@example.com'); select pg_temp.is('a stranger finds nothing', pg_temp.set('{"night":false}') || pg_temp.now(), 'NO not foundtrue');
+select pg_temp.who('a@example.com'); select pg_temp.is('an admin turns it off', pg_temp.set('{"night":false}') || pg_temp.now(), 'okfalse');
+select pg_temp.note('the history says who did it', exists (select 1 from public.events where channel_id = 't_s' and detail = 'A switched the night run off'));
+select pg_temp.is('the Mac is told when it asks for its plan', (select (p ->> 'night') || (p ->> 'paused') || (p ->> 'want') from public.night_plan('t_s', '2027-03-02') p), 'falsefalse2');
+select pg_temp.is('and once a minute', (select (b ->> 'night') from public.beat('t_s', '{"night":{"on":true}}') b), 'false');
+select pg_temp.is('no topics, no email about them', pg_temp.k('2027-03-02 00:30+05:30'), '-');
+select pg_temp.is('turning another switch does not bring it back', pg_temp.set('{"songs":true,"night_at":"23:00"}') || pg_temp.now(), 'okfalse');
+select pg_temp.is('and on again', pg_temp.set('{"night":true}') || pg_temp.now(), 'oktrue'); select pg_temp.note('that stands in the history too', exists (select 1 from public.events where channel_id = 't_s' and detail = 'A switched the night run on'));
+select pg_temp.set('{"night":false}'); update public.pulse set data = '{"night":{"on":false}}' where channel_id = 't_s'; select pg_temp.is('a Mac that is not set up for nights cannot be turned on from here', pg_temp.set('{"night":true}') || pg_temp.now(), 'NO set the night run up on your Mac firstfalse');
+select pg_temp.set('{"paused":true}'); select pg_temp.is('everything paused: the Mac hears that as well', (select (p ->> 'paused') from public.night_plan('t_s', '2027-03-02') p), 'true');
+select pg_temp.note('nobody writes past the function', not has_table_privilege('authenticated', 'public.channels', 'update') and not has_function_privilege('authenticated', 'public.night_plan(text, date)', 'execute'));
+select json_build_object('passed', count(*) filter (where ok), 'of', count(*), 'failed', coalesce(json_agg(what) filter (where not ok), '[]')) as outcome from result;
+rollback;
