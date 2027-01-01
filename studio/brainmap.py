@@ -29,10 +29,12 @@ def skills(): return [dict(id=re.sub(r'^strange-', '', f.parent.name), name=name
 
 
 def rules():
-    out, f = [], S.B/'rules.md'
-    for l in f.read_text().splitlines() if f.exists() else []:
-        if l.startswith('## '): out.append(dict(name=l[3:].strip(), items=[]))
-        elif out and (m := re.match(r'- \*\*([A-Z]\d+)\*\*:?\s*(.*)', l)): out[-1]['items'].append(dict(id=m[1], text=short(m[2])))
+    out = []                                        # first the rules for every channel, then the channel's own: the same number replaces
+    for f in (C.TOP/'rules.md', S.B/'rules.md'):
+        g = None
+        for l in f.read_text().splitlines() if f.exists() else []:
+            if l.startswith('## '): g = next((x for x in out if x['name'] == l[3:].strip()), None) or out.append(dict(name=l[3:].strip(), items=[])) or out[-1]
+            elif g and (m := re.match(r'- \*\*([A-Z]\d+)\*\*:?\s*(.*)', l)): g['items'] = [x for x in g['items'] if x['id'] != m[1]]+[dict(id=m[1], text=short(m[2]))]
     return [g for g in out if g['items']]
 
 

@@ -1,12 +1,13 @@
 # your voice stays on this Mac
 /voice/
+/*/voice/
 /channels/*/voice/
 
 # films, pictures and sound are too big for GitHub; finished films are in outputs/ on this Mac
 **/outputs/**/*.mp4
 **/outputs/**/*.jpg
 **/outputs/**/*.png
-!outputs/channel/final/**/*.png
+!**/outputs/channel/final/**/*.png
 studio/brand/earlier/
 **/reels/*/work/
 **/reels/*/audio/
@@ -55,7 +56,10 @@ night/logs/
 # leftovers of the Supabase tool
 /supabase/
 
-brain/.lock
+**/brain/.lock
+
+# films about the studio itself
+/launch-films/
 
 # tool boxes of a new installation
 /.envs/
@@ -64,6 +68,7 @@ brain/.lock
 
 # yours alone: your address, your channels, your rules and your reels. Never uploaded, also not into your own copy on GitHub
 /studio.json
+/rules.md
 /channel.json
 /brain/
 /reels/

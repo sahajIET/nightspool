@@ -10,7 +10,7 @@
   learn.py stop ID             the owner does not want this experiment or lesson. It never comes back
   learn.py curves              where people leave, second by second (YouTube). Needs the internet and the key
 
-Every new reel reads brain/playbook.md. The owner's rules (brain/rules.md) always stand above it."""
+Every new reel reads brain/playbook.md. The owner's rules (rules.md for every channel, brain/rules.md for this one) always stand above it."""
 import datetime as dt, json, math, pathlib, random, re, statistics as st, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); import studio as S
 FILE, BOOK = S.B/'learning.json', S.B/'playbook.md'

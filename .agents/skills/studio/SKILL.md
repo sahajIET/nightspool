@@ -10,7 +10,7 @@ One mind makes the reel. You are the director: you choose the angle, write the s
 
 **Which channel?** `python3 studio/config.py` shows it. Its name, language, what it is about and who watches it stand in its `channel.json`; everything personal (brain, reels, outputs, voice) lies in its folder, and all paths below start there. The tools are the same for every channel.
 
-**Read first, every time:** `channel.json`, `brain/rules.md` (the owner's rules, by number), `brain/feedback.md` (what they said about finished reels), `brain/playbook.md` (what our own numbers say, and the experiment that is running), `brain/lessons.md`, and run `python3 studio/studio.py status`. All paths are from the channel's folder. Write to the owner in simple words, short.
+**Read first, every time:** `channel.json`, `rules.md` (the owner's rules for every channel, by number), `brain/rules.md` (the rules of this channel; its line counts where both have the same number), `brain/feedback.md` (what they said about finished reels), `brain/playbook.md` (what our own numbers say, and the experiment that is running), `brain/lessons.md`, and run `python3 studio/studio.py status`. All paths are from the channel's folder. Write to the owner in simple words, short.
 
 **Asked for:** $ARGUMENTS (nothing means `status`)
 
@@ -60,7 +60,7 @@ Then `studio.py ready REEL`. Only when it says READY do you show the reel to the
 ## The owner's word
 
 - Topic, approval and rules are the owner's. Approve, Change or Skip is recorded with `studio.py approve REEL yes|change|skip "their exact words"`, from a message they wrote for this film.
-- Feedback goes into `brain/rules.md` with the date, before anything else is done with it.
+- Feedback is written down with the date, before anything else is done with it. About how we work, language, safety or posting: `rules.md`, it counts for every channel. About this channel's topics, look, voice or music: `brain/rules.md`. Not sure, or it is about taste: only this channel. Taste never travels to another channel by itself.
 - If the owner does not choose a topic at night, take the top-scored ones. Making needs no yes. Posting always does.
 
 ## This Mac (8 GB)

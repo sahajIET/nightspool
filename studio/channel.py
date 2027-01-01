@@ -6,7 +6,9 @@
 The new channel gets its own keys (Instagram, YouTube, Gmail) and its own voice; it never sees the ones of another channel."""
 import datetime, json, os, pathlib, re, shutil, subprocess, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); import config as C
-SHARED = ('studio', 'night', 'cloud', 'docs', '.claude', '.agents', '.codex', 'AGENTS.md', 'CLAUDE.md')                  # the tools: links, so that every instruction works from inside the channel's folder. No examples: a look belongs to one channel (style.py)
+SHARED = ('studio', 'night', 'cloud', 'docs', '.claude', '.agents', '.codex', 'AGENTS.md', 'CLAUDE.md', 'rules.md')                  # the tools: links, so that every instruction works from inside the channel's folder. No examples: a look belongs to one channel (style.py)
+
+KEEP = ('studio', 'night', 'cloud', 'docs', 'setup', 'templates', 'examples', 'channels', 'supabase', 'facts')      # with "home": "." in studio.json the channels lie next to these folders
 
 
 def new(a):
@@ -21,13 +23,16 @@ def new(a):
     except Exception: sys.exit(f'NO  {tz} is no time zone. For example Asia/Kolkata')
     me = dict(id=i, name=name, handle=handle, language=opt('--language', 'English'), about=opt('--about'), topics=opt('--topics'), audience=opt('--audience', 'people all over the world'), places=opt('--places', 'the world'),
               viewer=opt('--viewer', 'You are 24 and scroll at night with the phone in one hand.'), description_first=f'Subscribe to {name} for more.', first_comment_end='Subscribe for the next one.', goodbye_youtube=f'Subscribe to {name} for the next one. 🔔', goodbye_instagram=f'Follow {name} for the next one. 👀')
-    first = not C.CHANNELS and '--in-folder' not in a; rel = '.' if first else f'channels/{i}'; d = (C.TOP/rel).resolve(); d.mkdir(parents=True, exist_ok=True); T = C.TOP/'templates/channel'; fresh = lambda t: re.sub(r'\{([A-Z]+)\}', lambda m: str(me.get(m[1].lower(), m[0])), t)
+    first = not C.CHANNELS and '--in-folder' not in a; home = C.STUDIO.get('home', 'channels'); rel = '.' if first else i if home == '.' else f'{home}/{i}'; d = (C.TOP/rel).resolve()
+    if home == '.' and not first and (d.exists() and any(x.name != '.DS_Store' for x in d.iterdir()) or i in KEEP): sys.exit(f'NO  there is a folder {i} in the studio already. Please take another short name')
+    d.mkdir(parents=True, exist_ok=True); T = C.TOP/'templates/channel'; fresh = lambda t: re.sub(r'\{([A-Z]+)\}', lambda m: str(me.get(m[1].lower(), m[0])), t)
     if (d/'channel.json').exists(): sys.exit(f'NO  {d} holds a channel already')
     if '--only-here' not in a: row(me, tz, opt('--owner'))                    # the storeroom first: if it says no, nothing is left lying around here
     for f in T.rglob('*'):
         to = d/f.relative_to(T)
         if f.is_dir(): to.mkdir(parents=True, exist_ok=True)
         elif not to.exists(): to.parent.mkdir(parents=True, exist_ok=True); to.write_text(fresh(f.read_text()))
+    R = C.TOP/'rules.md'; R.exists() or shutil.copy2(C.TOP/'templates/rules.md', R)      # the rules for every channel: made once, then they belong to the owner
     for x in ('reels', 'outputs', 'voice/recordings', 'voice/final', 'brain/diary'): (d/x).mkdir(parents=True, exist_ok=True)
     if d != C.TOP: [(d/x).symlink_to(os.path.relpath(C.TOP/x, d)) for x in SHARED if not (d/x).exists()]
     (d/'channel.json').write_text(json.dumps(me, indent=1, ensure_ascii=False)+'\n')

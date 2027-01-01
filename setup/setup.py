@@ -40,6 +40,7 @@ def keep(item, value): subprocess.run(['security', '-i'], input=f'add-generic-pa
 def kept(item): p = subprocess.run(['security', 'find-generic-password', '-a', studio()['keychain'], '-s', item, '-w'], capture_output=True, text=True); return p.stdout.strip() if p.returncode == 0 else ''
 def supa(*c, **k): return run('supabase', *c, '--remote='+studio()['supabase'], cwd=TOP/'cloud', **k)
 def rows(sql): d = json.loads(supa('db', 'query', '--output-format', 'json', '--yes', sql).stdout); return d.get('rows') or []
+def first(): return (TOP/next(iter(studio()['channels'].values()), '.')).resolve()      # the folder of the first channel: the studio's own, or one next to the tools
 def rest(m, path, body=None):
     s = studio(); k = kept(f"{s['keychain']}-supabase-key"); q = urllib.request.Request(f"https://{s['supabase']}.supabase.co{path}", method=m, data=None if body is None else json.dumps(body).encode(), headers={'apikey': k, 'content-type': 'application/json', 'prefer': 'return=representation'})
     try:
@@ -144,6 +145,9 @@ def update():
     if not ((TOP/'.git').exists() and (TOP/'.nightspool-copy').exists()): tell('This folder is no copy from GitHub, so there is nothing to bring.'); return 1
     aside(False); run('git', 'checkout', '--', *MADE, may_fail=True); p = run('git', 'pull', '--ff-only', may_fail=True); s = studio(); s.get('supabase') and apply(s); aside(True)
     if p.returncode: tell('The newest version could not be brought. Git says:\n'+(p.stderr or p.stdout).strip()[-600:]+'\nNothing of yours was changed. Ask your helper in this folder to look at it.'); return 1
+    if s.get('channels') and not (TOP/'rules.md').exists(): shutil.copy2(TOP/'templates/rules.md', TOP/'rules.md')      # since January 2027 the rules for every channel have a file of their own; the ones a channel has already still count
+    for d in ((TOP/x).resolve() for x in (s.get('channels') or {}).values()):
+        if d != TOP and not (d/'rules.md').exists(): (d/'rules.md').symlink_to(os.path.relpath(TOP/'rules.md', d))
     tell((p.stdout.strip().splitlines() or ['done'])[-1]); todo = ['tools', 'helper', 'boxes', *(['storeroom'] if s.get('supabase') else []), *(['website'] if s.get('site') else [])]
     return subprocess.run([sys.executable, str(TOP/'setup/setup.py'), *todo], cwd=TOP).returncode      # a fresh start, because this program may be new as well
 
@@ -245,20 +249,20 @@ def channel(look):
     for k, q, d in (('about', 'What is it, in one line? For example: one-minute true stories about everyday things', ''), ('topics', 'Which topics belong to it? For example: the story behind things people see, say or do every day', ''), ('language', 'Its language', 'English'), ('audience', 'Who watches it?', 'people all over the world'), ('places', 'Which places matter to them? For example: India and the world', 'the world'), ('handle', 'Its name on Instagram and YouTube', '@'+i), ('timezone', 'Your time zone', os.path.realpath('/etc/localtime').split('zoneinfo/')[-1])): A += ['--'+k, ask(k, q, d)]
     p = subprocess.run([sys.executable, TOP/'studio/channel.py', 'new', *A], cwd=TOP, env=ENV, text=True, capture_output=True)
     if p.returncode: raise Stop((p.stderr or p.stdout).strip())
-    if s.get('mail'): f = TOP/'channel.json'; write(f, dict(read(f), mail=s['mail']))
+    if s.get('mail'): f = first()/'channel.json'; write(f, dict(read(f), mail=s['mail']))
     return f'{n} has its folder and its place in the storeroom'
 def moving(look):
     """Somebody who makes reels already brings the own style, or only the finished films."""
-    c = read(TOP/'channel.json'); have = TOP/'own'
+    c = read(first()/'channel.json'); have = first()/'own'
     if c.get('brings') or (have/'found.json').exists(): return {'style': 'your style and files are taken over (own/)', 'films': 'you drop your films into own/inbox'}.get(c.get('brings'), 'your files are in own/')
     if look: return 'nothing was brought along, the channel starts new'
     n = ask('moving', '\nDo you make reels already?\n\n  1. No, this channel starts new. You choose its look later from three samples.\n  2. Yes, and the studio shall make reels in MY style: my rules, fonts, skills, templates, finished reels.\n  3. Yes, and I go on making them myself. The studio does the rest: calendar, posting, comments, numbers.\n\nNumber', '1', lambda a: a in ('1', '2', '3'), 'Please write 1, 2 or 3.')
     if n == '1': return 'a new channel. When you want its look, write to your helper: find a look for this channel'
-    if n == '3': (have/'inbox').mkdir(parents=True, exist_ok=True); write(TOP/'channel.json', dict(c, brings='films')); return f'drop your films into {have}/inbox. They appear on your website for your yes'
+    if n == '3': (have/'inbox').mkdir(parents=True, exist_ok=True); write(first()/'channel.json', dict(c, brings='films')); return f'drop your films into {have}/inbox. They appear on your website for your yes'
     f = ask('folder', 'In which folder is everything of your channel? You can drag it from Finder into this window', '', lambda a: pathlib.Path(a.strip().strip("'").replace('\\ ', ' ')).expanduser().is_dir(), 'There is no such folder.').strip().strip("'").replace('\\ ', ' '); p = run(sys.executable, TOP/'studio/adopt.py', 'look', f, may_fail=True); tell('\n'+(p.stdout or p.stderr))
     if p.returncode: raise Stop('nothing was taken over. Try again: ./setup.sh moving')
     if not yes('take', 'Copy all this into the studio? Your own files stay where they are and as they are'): return 'nothing was copied. Later: ./setup.sh moving'
-    run(sys.executable, TOP/'studio/adopt.py', 'take', f, show=True); write(TOP/'channel.json', dict(c, brings='style')); return 'your things are in own/. Now write to your helper: take over my channel'
+    run(sys.executable, TOP/'studio/adopt.py', 'take', f, show=True); write(first()/'channel.json', dict(c, brings='style')); return 'your things are in own/. Now write to your helper: take over my channel'
 
 
 def voice(look):

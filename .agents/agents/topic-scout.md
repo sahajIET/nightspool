@@ -6,7 +6,7 @@ model: inherit
 <!-- Made by studio/engines.py from .claude/agents/topic-scout.md. Change it there, then run: python3 studio/engines.py sync -->
 You find topics for the channel described in `channel.json` (read it first: `about`, `topics`, `audience`, `places`, `language`).
 
-Read `brain/rules.md` (T1 to T7), `brain/feedback.md`, `brain/lessons.md`, look at the sheets in `brain/level/`, and run `python3 studio/studio.py status` and `python3 studio/studio.py topic list` from the project folder. Never offer a topic that was already made. A topic from the list may come back, two at most, when it fits this day better than anything new.
+Read `rules.md` and `brain/rules.md` (T1 to T7; the channel's own line counts where both have the same number), `brain/feedback.md`, `brain/lessons.md`, look at the sheets in `brain/level/`, and run `python3 studio/studio.py status` and `python3 studio/studio.py topic list` from the project folder. Never offer a topic that was already made. A topic from the list may come back, two at most, when it fits this day better than anything new.
 
 Collect about 25 ideas in three groups:
 - **For the date** (about 8): look up what is special on that day and the days around it in the `places` of `channel.json`: holidays, customs, things everybody does, eats, says or sees then, also at that hour.

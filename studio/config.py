@@ -4,7 +4,8 @@
   config.py get NAME     one value of the channel, for shell scripts (id, folder, keys, label)
 studio.json   (one per studio)   the address of its storeroom and website, its Gmail, and where each channel lives
 channel.json  (one per channel)  name, language, what it is about, who watches it, how it says goodbye
-Which channel? NIGHTSPOOL_CHANNEL says it, else the folder you stand in (channels/ID), else the first one in studio.json."""
+Which channel? NIGHTSPOOL_CHANNEL says it, else the folder you stand in, else the first one in studio.json.
+Where do new channels lie? In channels/ID, or next to the tools when studio.json says "home": "."."""
 import json, os, pathlib, sys
 
 TOP = pathlib.Path(__file__).resolve().parent.parent                          # the tools: studio, night, cloud, .claude. The same for every channel

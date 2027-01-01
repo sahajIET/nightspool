@@ -32,7 +32,7 @@ Open Terminal, `cd my-studio`, then `claude` (or `codex`, or `agy`). Write it in
 | to learn from numbers | what do our results say |
 | help | why does it not work |
 
-**Say what you do not like.** That is the fastest way to good reels. It writes your words into `brain/rules.md`, and every reel after that follows them.
+**Say what you do not like.** That is the fastest way to good reels. It writes your words down, and every reel after that follows them: what is about one channel (topics, look, voice, music) into `brain/rules.md` of that channel, what is about how you work into `rules.md` at the top, for all your channels.
 
 ## Your first week
 
@@ -57,7 +57,11 @@ Open Terminal, `cd my-studio`, then `claude` (or `codex`, or `agy`). Write it in
 
 ## More channels
 
-Write **I want a new channel**. Every channel has its own folder, rules, voice, keys and look. Nothing of one channel's look goes into another unless you say so. One Mac makes reels for one channel at a time; the others wait for their turn.
+Write **I want a new channel**. Every channel has its own folder, rules, voice, keys and look. What they share is the tools, the skills and `rules.md`, your rules for every channel.
+
+**Where to open your helper:** in the folder of a channel to work on that channel, in the folder of the studio for everything else. The skills are there in both, and the folder decides which channel is meant.
+
+Nothing of one channel's look goes into another unless you say so. One Mac makes reels for one channel at a time; the others wait for their turn.
 
 ## Partners
 

@@ -40,9 +40,9 @@ def resting():                                      # is the switch "Night run" 
 def off(): return obeys(A) and resting()
 def lock_file():                                    # settings.json with the real place of this studio in it: "Documents" is shut, only this folder stays readable
     f = LOGS/'.settings.json'; f.parent.mkdir(parents=True, exist_ok=True); s = json.loads((N/'settings.json').read_text().replace('{STUDIO}', str(TOP))); X = s['sandbox']['filesystem']
-    if ROOT != TOP: X['denyWrite'] += [str(TOP/x) for x in ('studio', 'night', 'cloud', 'setup', 'examples', 'templates', 'docs', '.claude', '.agents', '.codex', 'AGENTS.md', 'CLAUDE.md', '.git', 'studio.json')]
+    if ROOT != TOP: X['denyWrite'] += [str(TOP/x) for x in ('studio', 'night', 'cloud', 'setup', 'examples', 'templates', 'docs', '.claude', '.agents', '.codex', 'AGENTS.md', 'CLAUDE.md', 'rules.md', '.git', 'studio.json')]
     for o in (C.folder(c) for c in C.CHANNELS if c != C.ID):                       # one channel never writes into another one and never hears its voice. The first one lives at the top, around the others: there only its own things are shut
-        X['denyWrite'] += [str(o/x) for x in ('brain', 'reels', 'outputs', 'voice', 'own', 'channel.json')] if o == TOP else [str(o)]; X['denyRead'] += [str(o/x) for x in ('voice', 'brain', 'reels', 'outputs', 'own')]
+        X['denyWrite'] += [str(o/x) for x in ('brain', 'reels', 'outputs', 'voice', 'own', 'channel.json')] if o == TOP else [str(o)]; X['denyRead'] += [str(o/x) for x in ('voice', 'brain', 'reels', 'outputs', 'own', 'examples') if x != 'examples' or (ROOT/x).resolve() != (o/x).resolve()]
     if ROOT != TOP and not (ROOT/'examples').exists(): X['denyRead'].append(str(TOP/'examples'))      # they show the look of another channel; open only when the owner had it copied
     f.write_text(json.dumps(s, indent=1)); return f
 def lock():                                         # the same lock in the words of tonight's engine, and what its program needs to know
@@ -102,7 +102,7 @@ def draw_lock(reel):
     """What a film needs and nothing more: reads the tools and this reel, writes only into this reel and its outputs, no internet, no keys, no private folders."""
     q = lambda *p: ' '.join(f'(subpath "{x}")' for x in p); T = pathlib.Path(tempfile.gettempdir()).resolve(); full = lambda p: str(H/p[2:]) if p.startswith('~/') else p
     shut = [full(p) for p in EN.rules()['shut'] if full(p) not in map(str, TOP.parents)]+[str(p) for p in TOP.parents if p.parent == H]; own = [reel.resolve(), (ROOT/'outputs'/reel.name).resolve()]
-    inside = [str(C.folder(c)/x) for c in C.CHANNELS for x in ('voice', 'brain', 'reels', 'outputs', 'own') if (c, x) != (C.ID, 'own')]+[str(TOP/x) for x in ('.git', 'cloud', 'night')]
+    inside = [str(C.folder(c)/x) for c in C.CHANNELS for x in ('voice', 'brain', 'reels', 'outputs', 'own') if (c, x) != (C.ID, 'own')]+[str(C.folder(c)/'examples') for c in C.CHANNELS if c != C.ID]+[str(TOP/x) for x in ('.git', 'cloud', 'night')]
     return ('(version 1)(allow default)(deny network*)(allow network-bind (local ip "localhost:*"))(allow network-inbound (local ip "localhost:*"))(allow network-outbound (remote ip "localhost:*"))'
             f'(allow network* (local unix-socket {q(T)}))(allow network-outbound (remote unix-socket {q(T)}))(deny file-write*)(allow file-write* {q(*own, T, T.parent/"C", T.parent/"X")} (literal "/dev/null") (literal "/dev/tty") (literal "/dev/dtracehelper"))'
             f'(deny file-read* {q(*shut)})(allow file-read* {q(TOP, H/"Library/Fonts")})(deny file-read* {q(*inside)})(allow file-read* {q(*own)})(allow file-read-metadata)(deny file-read-metadata {q(H/"Library/Keychains", H/".ssh")})'
@@ -214,7 +214,7 @@ def make():
     for n, r in R.items():
         ap = r.get('approved') or {}
         if r.get('old') or r.get('posted'): continue
-        if ap.get('answer') == 'change' and ap.get('of') == S.film(n): todo.append((n, f'This reel is finished, but the owner asked for a change: "{ap["words"]}". Write that into `brain/rules.md` words first if it is a rule for every reel (the file is locked at night: put it into `brain/diary/{D}/notes.md`). Change only what they asked, and check again what the change touches.', None))
+        if ap.get('answer') == 'change' and ap.get('of') == S.film(n): todo.append((n, f'This reel is finished, but the owner asked for a change: "{ap["words"]}". Write that into `brain/rules.md` words first if it is a rule for every reel (the files with rules are locked at night: put it into `brain/diary/{D}/notes.md`). Change only what they asked, and check again what the change touches.', None))
         elif r.get('night') and not ap and S.missing(n, r): todo.append((n, 'This reel was started on an earlier night. Finish it.', r['night'].get('topic')))
     left = min(max(0, (A.reels or P['want'])-len(todo)), room()); C = wait_for_choice() if left else []
     if off(): say('night', 'the night run was switched off on the website, so nothing is made'); todo, left, C = [], 0, []

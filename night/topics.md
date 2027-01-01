@@ -8,7 +8,7 @@ The {COUNT} topics are a mix (rule T6):
 - **For any day**, the rest.
 Nothing honest for the date or in the trends? Then fewer of that kind. A forced link or an invented trend is worse than none.
 
-Then be the harder judge. Check its answers against `brain/rules.md` (T1 to T7), `brain/playbook.md` (which of our own stories people really watched), `brain/feedback.md` and the sheets in `brain/level/`. Ask of each one: would the owner tap it late at night, half asleep, because they want to know the answer themselves? Send the scout back once for better ones if fewer than {COUNT} pass.
+Then be the harder judge. Check its answers against `rules.md` and `brain/rules.md` (T1 to T7), `brain/playbook.md` (which of our own stories people really watched), `brain/feedback.md` and the sheets in `brain/level/`. Ask of each one: would the owner tap it late at night, half asleep, because they want to know the answer themselves? Send the scout back once for better ones if fewer than {COUNT} pass.
 
 Then write `brain/diary/{DATE}/topics.json`, a list of exactly {COUNT}, best first, and stop:
 [{"question": "the topic as a question, under 90 characters", "surprise": "one sentence, as said to a friend", "risk": "the weakest point, one short sentence", "source": "https link to the best source", "score": 0 to 100, "tag": "For 1 January" for a topic tied to the date, "Trending: two or three words" for a trending one, else ""}]

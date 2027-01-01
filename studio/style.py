@@ -68,6 +68,6 @@ if __name__ == '__main__':
         o = C.folder(c); name = C.read(o/'channel.json', {}).get('name', c); s = of(o) or sys.exit(f'NO  {name} has no look yet')
         if len(w.split()) < 3: sys.exit('NO  a look is copied only on the own words of the owner: --words "what they wrote"')
         B = C.ROOT/'brain'; (B/'level').mkdir(parents=True, exist_ok=True); s.update(copied_from=name, owner=w); (B/'style.json').write_text(json.dumps(s, indent=1, ensure_ascii=False)+'\n'); shutil.copy2(o/'brain/style.md', B/'style.md'); [shutil.copy2(p, B/'level'/p.name) for p in (o/'brain/level').glob('*.jpg')]
-        if s['where'] and not (C.ROOT/s['where']).exists(): (C.ROOT/s['where']).symlink_to(os.path.relpath(C.TOP/s['where'], C.ROOT))
+        if s['where'] and not (C.ROOT/s['where']).exists(): (C.ROOT/s['where']).symlink_to(os.path.relpath(next((d for d in (o/s['where'], C.TOP/s['where']) if d.exists()), C.TOP/s['where']), C.ROOT))
         print(f"{C.ME['name']} looks like {name} from now on, because the owner said: {w}")
     else: sys.exit(__doc__)

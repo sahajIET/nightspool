@@ -52,7 +52,7 @@ From five reels on (each with numbers from both apps, 72 hours old) the circle t
 4. **Decide.** After three reels the numbers decide: kept, dropped, or two more tries. A change that helps one thing and costs another too much is dropped.
 5. **Again.** What was kept is checked again with every later reel, and thrown out when it stops working. What was dropped never comes back. Then the next idea.
 
-Your rules (`brain/rules.md`) always stand above the numbers. If the numbers speak against a rule, you get a question, not a change. You can stop any experiment or lesson with one tap.
+Your rules (`rules.md` for every channel, `brain/rules.md` for one) always stand above the numbers. If the numbers speak against a rule, you get a question, not a change. You can stop any experiment or lesson with one tap.
 
 Small numbers can fool everybody. The studio says how many reels a lesson rests on, and does not promise views.
 
@@ -69,8 +69,9 @@ It is drawn from the files of the studio (`studio/brainmap.py`), so nobody has t
 | `cloud/` | website, storeroom, emails, posting |
 | `.claude/` | skills and agents: the originals. `.agents/` and `.codex/` are copies for Codex and Antigravity (`python3 studio/engines.py sync`) |
 | `AGENTS.md` | the front page every helper reads first |
+| `rules.md` | your rules for every channel |
 | `examples/` | one look with five ways to build a film, with their code. A channel may choose it, no channel has to |
-| your channel | `channel.json`, `brain/`, `reels/`, `outputs/`, `voice/`, and `own/` for what you brought along |
+| a channel | its own folder (`channels/NAME`; the first channel lies in the studio itself, unless `studio.json` names a folder for it): `channel.json`, `brain/` with its own rules and look, `reels/`, `outputs/`, `voice/`, and `own/` for what you brought along |
 
 ## Tests
 `bash studio/tests/run.sh` tools · `python3 night/test_night.py` the night · `bash cloud/site-test/run.sh /tmp/pages` the website · `bash cloud/check.sh` the rules in the storeroom, on the real one, everything taken back

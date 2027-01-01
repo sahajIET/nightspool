@@ -5,7 +5,7 @@ description: Use when writing the script of a reel, recording its voice, plannin
 
 # Making the reel
 
-Root: the `studio` skill. Rules by number: `brain/rules.md`.
+Root: the `studio` skill. Rules by number: `rules.md` (for every channel) and `brain/rules.md` (this channel; its line counts where both have the same number).
 
 ## Script
 
