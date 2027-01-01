@@ -36,6 +36,7 @@
 
 ## Good to know
 
+- What the studio cannot do, and why: [limits.md](limits.md).
 - The free plan of Supabase holds 1 GB of films and takes files up to 50 MB. Posted films are removed from it after two days; they stay on your Mac.
 - How many reels fit into a night is **learned** from the reels your Mac has made. Until the first one is finished it says "not known yet".
 

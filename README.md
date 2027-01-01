@@ -24,6 +24,7 @@ It asks one thing at a time. After the first five steps your Mac makes a small e
 |---|---|
 | **[Using it every day](docs/daily.md)** | a normal day, what to write to your helper, your first week |
 | **[Something does not work](docs/help.md)** | what you see, and what to do |
+| **[What it cannot do yet](docs/limits.md)** | every limit we know of, and why |
 | **[How it all fits together](docs/how-it-works.md)** | for the curious |
 | **[The architecture, with pictures (PDF, 16 pages)](docs/nightspool-architecture.pdf)** | what runs where, what stays on your Mac, the lock, the yes, the learning |
 
@@ -63,12 +64,23 @@ It asks one thing at a time. After the first five steps your Mac makes a small e
 
 ## What has been tried, and what not
 
-Honest, so that you know where you stand (end of December 2026):
+Honest, so that you know where you stand (January 2027):
 
 - **In real use:** Claude Code by day and at night, the own voice on a Mac with 8 GB, the website, posting on Instagram and YouTube
 - **Tried with tests, not yet by many people:** the setup on a fresh Mac, taking over an existing channel, learning from numbers
 - **Not tried for a whole night:** Codex and Antigravity. **Not tried with a real key:** ElevenLabs
-- Only for Mac so far. Windows and Linux are possible, but not built yet
+
+## What it cannot do yet
+
+| | Why |
+|---|---|
+| **Instagram songs: not the whole library** | Meta gives programs only music that is authorized for third party use. Most songs you know from the app are not in it |
+| **No songs from the YouTube Shorts library** | YouTube's interface has no field for a song. Your film brings its own music |
+| **Only for Macs with an Apple chip** | The voice, the lock and the keys use parts of macOS. Windows and Linux are possible, but not built yet |
+| **The cloned voice is checked in English only** | The program that listens to every take is set to English. Other languages are heard only if you speak yourself |
+| **Only Instagram and YouTube** | No TikTok, no Facebook yet |
+
+**[All limits, with the reasons, and which ones you could help to remove](docs/limits.md)**
 
 Something breaks? [Tell us](../../issues), without keys or addresses.
 
