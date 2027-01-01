@@ -35,7 +35,7 @@ const needs = id => {
     broken.forEach(r => add(1, 'problem', `“${r.title}” could not be posted`, `reel/${r.id}`, { bad: true }));
     Object.entries(hc?.apps || {}).forEach(([a, x]) => x.on && (x.bad || !x.key) && add(1, 'problem', `${APP[a]} needs a new login`, 'status', { bad: true }));
     const left = myMac(c) ? loginEnds(hc) : null, E = engineOf(hc);
-    if (left != null && left <= 14) add(1, 'claude', left <= 0 ? `The ${E.name} login on your Mac has ended` : `The ${E.name} login on your Mac ends in ${count(left, 'day')}`, 'status');
+    if (left != null && left <= 14) add(1, E.id, left <= 0 ? `The ${E.name} login on your Mac has ended` : `The ${E.name} login on your Mac ends in ${count(left, 'day')}`, 'status');
   }
   return L;
 };
@@ -48,6 +48,9 @@ const nowOf = id => { const H = feed.health, n = H?.channels?.[id]?.now ?? H?.no
 const APP = { instagram: 'Instagram', youtube: 'YouTube' };
 // who does the thinking on that Mac: Claude, Codex or Antigravity
 const engineOf = hc => { const e = hc?.mac?.engine; return e ? { id: e.id, name: e.id === 'claude' ? 'Claude' : e.name } : { id: 'claude', name: 'Claude' }; };
+// its full name, for the places where it stands next to its logo
+const HELPERS = { claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity' };
+const helperOf = hc => ({ id: engineOf(hc).id, name: HELPERS[engineOf(hc).id] || engineOf(hc).name });
 const loginEnds = hc => (hc?.mac?.claude?.in && hc.mac.claude.by === 'plan' && hc.mac.claude.ends ? Math.ceil((Date.parse(hc.mac.claude.ends) - Date.now()) / 864e5) : null);
 const lights = id => {
   const H = feed.health, hc = H?.channels?.[id], z = zone(id), off = feed.error || !H, L = [], add = (key, icon, name, light, text, more = '') => L.push({ key, icon, name, light, text, more });

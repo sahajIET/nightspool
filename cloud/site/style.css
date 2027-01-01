@@ -365,6 +365,7 @@ header.open { padding: 0 0 6px }
 .day1 input { max-width: 220px }
 .day1 .quiet { margin-top: 6px }
 .named { display: flex; align-items: center; gap: 10px }
+.by, .helper > div { display: flex; align-items: center; gap: 10px } .helper > div { gap: 14px; padding: 4px 0 } .helper > div .icon, .helper > div .icon svg { width: 26px; height: 26px } .helper { margin: 14px 0 20px } .helper details .named { margin-top: 14px } .by { margin: 10px 0 4px }
 .code { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 10px 0 4px; padding: 8px 8px 8px 14px; border-radius: 10px; background: var(--soft) }
 .code code { font: 500 14px/1.4 ui-monospace, Menlo, monospace; overflow-wrap: anywhere }
 .code button { background: var(--card); flex: none }

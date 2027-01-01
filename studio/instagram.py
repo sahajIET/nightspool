@@ -35,7 +35,7 @@ def connect(a):
     if len(t) < 40: raise No(f'that was only {len(t)} letters. Please copy the whole key and run this again')
     print('Trying it with Instagram...', flush=True); host, L = accounts(t); hit = [x for x in L if (x[1].lower() == MAIN) == (w == 'channel')]
     if not hit: raise No(f"this key belongs to {', '.join('@'+x[1] for x in L)}. "+(f'I need the key of @{MAIN}' if w == 'channel' else 'That is the channel itself. I need the key of the small test account'))
-    k = dict(host=host, id=hit[0][0], token=t, name=hit[0][1], at=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')); keep(w, k); print(f"It works. Connected to: @{k['name']}\nThe key is locked in your Keychain."); listen(k); print(f"\nGo back to Claude and write: instagram {'connected' if w == 'channel' else 'test connected'}")
+    k = dict(host=host, id=hit[0][0], token=t, name=hit[0][1], at=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')); keep(w, k); print(f"It works. Connected to: @{k['name']}\nThe key is locked in your Keychain."); listen(k); print(f"\nGo back to {__import__('engines').chosen().name} and write: instagram {'connected' if w == 'channel' else 'test connected'}")
 def listen(k):
     try: S = songs(k); print(f"Trending songs: yes, for example {S[0].get('title')}" if S else 'Trending songs: not with this kind of key' if k['host'] != FB else 'Trending songs: Instagram sent an empty list')
     except No as e: print('Trending songs: not yet, Instagram said', e)

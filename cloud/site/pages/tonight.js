@@ -24,12 +24,15 @@ function gauges(c) {
 // while the night runs: what is locked. It stands here only when night.py has checked the lock itself
 const lockNote = c => {
   const N = macOf(c).night, fresh = feed.health?.channels?.[c.id]?.at && nowOf(c.id) - Date.parse(feed.health.channels[c.id].at) < 3.5 * 6e4;
-  return !!(N?.running && N.lock && fresh) && h('section', { class: 'locked' }, icon('lock'), h('div', {}, h('b', {}, `Mac lock is on since ${oclock(N.lock.since)}${N.lock.doors ? `, ${N.lock.doors} doors checked` : ''}`), h('p', {}, 'Claude works only in the folders of the reels. Your passwords, keys, messages, pictures and documents stay closed while you are away, and only the sites with free footage are open.')));
+  return !!(N?.running && N.lock && fresh) && h('section', { class: 'locked' }, icon('lock'), h('div', {}, h('b', {}, `Mac lock is on since ${oclock(N.lock.since)}${N.lock.doors ? `, ${N.lock.doors} doors checked` : ''}`), h('p', {}, helperOf(hcOf(c)).name + ' works only in the folders of the reels. Your passwords, keys, messages, pictures and documents stay closed while you are away, and only the sites with free footage are open.')));
 };
 
+// who does the thinking on that Mac, with its own logo. The Mac says so once a minute
+const byWhom = c => hcOf(c)?.at && h('p', { class: 'by' }, logo(helperOf(hcOf(c)).id), h('b', {}, helperOf(hcOf(c)).name), h('span', { class: 'quiet' }, 'does the thinking'));
 const tonight = c => {
   const M = macOf(c), n = nightFor(c), room = roomFor(c), full = !M.night?.running && !room, z = c.timezone, planned = (c.stock || 6) - room;
   if (!nightOn(c) && !M.night?.running) return h('section', { class: 'tonight' }, h('header', {}, h('h2', {}, 'The night run is off'), admin(c) && h('a', { class: 'link', href: '#settings' }, c.paused ? 'Settings' : 'Turn it on')), h('p', {}, c.paused ? 'Everything is paused, so no topics and no new reels are made.' : 'No topics and no new reels are made at night. What you have approved still goes out at its time.'));
   return h('section', { class: 'tonight' }, h('header', {}, h('h2', {}, M.night?.running ? 'The night is running' : Date.now() > n.search ? 'Tonight' : `Next night, ${when(n.start, z)}`), admin(c) && h('a', { class: 'link', href: '#settings' }, 'Change the start')),
+    byWhom(c),
     full ? h('p', {}, h('b', {}, 'No new reel is needed'), `. ${planned} reels are planned or wait for your yes, and that is enough. New ones are made when a place gets free.`) : estimate(c, n, Math.min(room || c.post_times.length, c.post_times.length)), gauges(c));
 };

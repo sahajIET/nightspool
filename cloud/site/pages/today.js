@@ -20,7 +20,7 @@ async function todayPage() {
     theLine({ reels: R, topics: T, making: makingNow(c.id) }, url),
     h('section', { class: 'running' }, h('header', {}, h('h2', {}, 'Is everything running?'), h('a', { class: 'link', href: '#status' }, 'Details')), lightList(lights(c.id))));
 }
-const needRow = x => h('a', { class: x.bad ? 'need bad' : 'need', href: '#' + x.to, onclick: () => goFor(x) }, icon(x.icon), h('span', {}, x.text), icon('next'));
+const needRow = x => h('a', { class: x.bad ? 'need bad' : 'need', href: '#' + x.to, onclick: () => goFor(x) }, logo(x.icon), h('span', {}, x.text), icon('next'));
 // a row can belong to another channel than the open one
 const goFor = x => {
   const same = location.hash === '#' + x.to && chan === x.channel;
